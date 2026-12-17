@@ -1,0 +1,28 @@
+# Blueprint do Render para a API (https://render.com/docs/blueprint-spec)
+services:
+  - type: web
+    name: controle-financeiro-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATABASE_URL
+        sync: false          # string de conexão do Supabase (pooler, modo sessão)
+      - key: DATABASE_SSL
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true  # o Render gera um segredo aleatório
+      - key: CORS_ORIGIN
+        sync: false          # ex.: https://seu-usuario.github.io
+      - key: APP_URL
+        sync: false          # ex.: https://seu-usuario.github.io/seu-repositorio
+      - key: BCRYPT_ROUNDS
+        value: "12"
