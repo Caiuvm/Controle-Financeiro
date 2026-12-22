@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useForm } from '../hooks/useForm';
-import Field from '../components/Field';
+import Field, { PasswordInput } from '../components/Field';
 import AuthLayout from './AuthLayout';
 
 export default function Cadastro() {
@@ -40,10 +40,10 @@ export default function Cadastro() {
           {(id) => <input id={id} name="email" type="email" autoComplete="email" required value={values.email} onChange={onChange} />}
         </Field>
         <Field label="Senha" hint="Mínimo de 8 caracteres, com letras e números.">
-          {(id) => <input id={id} name="senha" type="password" autoComplete="new-password" required minLength={8} value={values.senha} onChange={onChange} />}
+          {(id) => <PasswordInput id={id} name="senha" autoComplete="new-password" required minLength={8} value={values.senha} onChange={onChange} />}
         </Field>
         <Field label="Confirmar senha">
-          {(id) => <input id={id} name="confirmacao" type="password" autoComplete="new-password" required value={values.confirmacao} onChange={onChange} />}
+          {(id) => <PasswordInput id={id} name="confirmacao" autoComplete="new-password" required value={values.confirmacao} onChange={onChange} />}
         </Field>
         <button type="submit" className="btn btn--primary btn--block" disabled={enviando}>
           {enviando ? 'Criando conta...' : 'Criar conta'}

@@ -9,6 +9,7 @@ import authRoutes from './modules/auth/auth.routes.js';
 import contasRoutes from './modules/contas/contas.routes.js';
 import categoriasRoutes from './modules/categorias/categorias.routes.js';
 import movimentacoesRoutes from './modules/movimentacoes/movimentacoes.routes.js';
+import contasFixasRoutes from './modules/contas-fixas/contas-fixas.routes.js';
 import transferenciasRoutes from './modules/transferencias/transferencias.routes.js';
 import orcamentosRoutes from './modules/orcamentos/orcamentos.routes.js';
 import metasRoutes from './modules/metas/metas.routes.js';
@@ -35,6 +36,7 @@ export function createApp() {
   api.use('/contas', contasRoutes);
   api.use('/categorias', categoriasRoutes);
   api.use('/movimentacoes', movimentacoesRoutes);
+  api.use('/contas-fixas', contasFixasRoutes);
   api.use('/transferencias', transferenciasRoutes);
   api.use('/orcamentos', orcamentosRoutes);
   api.use('/metas', metasRoutes);

@@ -66,9 +66,13 @@ export async function alterarStatus(usuarioId, id, ativa) {
 /** RF05.4: exclui se não houver movimentações vinculadas; caso contrário, orienta a desativação. */
 export async function excluir(usuarioId, id) {
   await obterPropria(usuarioId, id);
-  const [uso] = await db.query('SELECT EXISTS (SELECT 1 FROM movimentacoes WHERE categoria_id = $1) AS em_uso', [id]);
+  const [uso] = await db.query(
+    `SELECT EXISTS (SELECT 1 FROM movimentacoes WHERE categoria_id = $1)
+         OR EXISTS (SELECT 1 FROM contas_fixas WHERE categoria_id = $1) AS em_uso`,
+    [id],
+  );
   if (uso.em_uso) {
-    throw AppError.conflict('A categoria possui movimentações vinculadas. Desative-a para preservar o histórico.');
+    throw AppError.conflict('A categoria possui movimentações ou contas fixas vinculadas. Desative-a para preservar o histórico.');
   }
   await db.query('DELETE FROM categorias WHERE id = $1 AND usuario_id = $2', [id, usuarioId]);
 }

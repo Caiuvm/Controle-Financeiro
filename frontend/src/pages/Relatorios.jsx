@@ -5,7 +5,7 @@ import { useToast } from '../contexts/ToastContext';
 import { formatDate, formatMoney, formatMonth, formatPercent } from '../utils/format';
 import { periodoPreset } from '../utils/dates';
 import Icon from '../components/Icon';
-import PeriodFilter from '../components/PeriodFilter';
+import PeriodFilter, { descreverPeriodo } from '../components/PeriodFilter';
 import BarChart from '../components/charts/BarChart';
 import DonutChart from '../components/charts/DonutChart';
 import LineChart from '../components/charts/LineChart';
@@ -23,7 +23,7 @@ function Comparativo({ label, atual, anterior, inverso }) {
       <strong>{formatMoney(a)}</strong>
       <span className="muted small">Anterior: {formatMoney(b)}</span>
       <span className={`small ${bom ? 'text-pos' : 'text-neg'}`}>
-        {diff >= 0 ? '▲' : '▼'} {formatMoney(Math.abs(diff))}{pct !== null && ` (${formatPercent(Math.abs(pct))})`}
+        {diff === 0 ? 'Sem mudança' : `${diff > 0 ? '▲' : '▼'} ${formatMoney(Math.abs(diff))}`}{diff !== 0 && pct !== null && ` (${formatPercent(Math.abs(pct))})`}
       </span>
     </div>
   );
@@ -68,10 +68,10 @@ export default function Relatorios() {
 
   return (
     <>
-      <PageHeader title="Relatórios" subtitle={`${formatDate(periodo.inicio)} a ${formatDate(periodo.fim)}`}>
+      <PageHeader title="Relatórios" subtitle={descreverPeriodo(periodo)}>
         <PeriodFilter value={periodo} onChange={setPeriodo} />
-        <button type="button" className="btn btn--ghost no-print" onClick={exportarCsv}><Icon name="download" size={18} /> CSV</button>
-        <button type="button" className="btn btn--ghost no-print" onClick={() => window.print()}><Icon name="printer" size={18} /> PDF</button>
+        <button type="button" className="btn btn--ghost no-print" onClick={exportarCsv}><Icon name="download" size={18} /> Baixar planilha</button>
+        <button type="button" className="btn btn--ghost no-print" onClick={() => window.print()}><Icon name="printer" size={18} /> Imprimir ou PDF</button>
       </PageHeader>
 
       {loading && <PageLoader />}

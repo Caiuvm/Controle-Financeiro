@@ -2,10 +2,22 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api/client';
 import { useApiMutation } from '../hooks/useApiMutation';
+import { hoje, toISO } from '../utils/dates';
 import Icon from '../components/Icon';
 import { PageHeader, EmptyState, ErrorState, PageLoader } from '../components/ui';
 
 const ICONES = { despesa_vencida: 'alert', despesa_vencendo: 'bell', orcamento: 'pie', meta: 'target' };
+
+/** Leva direto às despesas do alerta, que podem ser de outros meses. */
+function destino(n) {
+  if (n.tipo === 'despesa_vencida') return '/despesas?status=vencida&periodo=tudo';
+  if (n.tipo === 'despesa_vencendo') {
+    const limite = new Date();
+    limite.setDate(limite.getDate() + 5);
+    return `/despesas?status=pendente&inicio=${hoje()}&fim=${toISO(limite)}`;
+  }
+  return n.link;
+}
 
 export default function Notificacoes() {
   const { data, isLoading, error, refetch } = useQuery({ queryKey: ['notificacoes'], queryFn: () => api.get('/notificacoes') });
@@ -29,7 +41,7 @@ export default function Notificacoes() {
             <div className="notification__body">
               <strong>{n.titulo}</strong>
               <p>{n.mensagem}</p>
-              {n.link && <Link to={n.link} className="link-small" onClick={() => !n.lida && marcar.mutate(n.id)}>Ver detalhes</Link>}
+              {n.link && <Link to={destino(n)} className="link-small" onClick={() => !n.lida && marcar.mutate(n.id)}>Ver detalhes</Link>}
             </div>
             {!n.lida && (
               <button type="button" className="btn-icon" aria-label="Marcar como lida" title="Marcar como lida" onClick={() => marcar.mutate(n.id)}>

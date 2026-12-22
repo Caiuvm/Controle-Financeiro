@@ -17,7 +17,10 @@ export default function Modal({ open, title, onClose, children, size = 'md' }) {
       ref={ref}
       className={`modal modal--${size}`}
       onCancel={(e) => { e.preventDefault(); onClose(); }}
-      onClick={(e) => { if (e.target === ref.current) onClose(); }}
+      onClick={(e) => {
+        // Um clique fora não pode descartar um formulário em preenchimento.
+        if (e.target === ref.current && !ref.current.querySelector('form')) onClose();
+      }}
       aria-labelledby="modal-title"
     >
       {open && (

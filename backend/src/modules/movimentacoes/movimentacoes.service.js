@@ -15,10 +15,13 @@ export const SELECT_MOV = `
          (m.tipo = 'despesa' AND m.status = 'pendente' AND m.data < $2::date) AS vencida,
          (m.tipo = 'despesa' AND m.status = 'pendente'
             AND m.data BETWEEN $2::date AND $2::date + ${DIAS_ALERTA_VENCIMENTO}) AS vence_em_breve,
+         m.conta_fixa_id, m.parcela_numero,
+         (cf.id IS NOT NULL AND cf.encerrada_em IS NULL) AS conta_fixa_ativa,
          m.criado_em, m.atualizado_em
     FROM movimentacoes m
     JOIN categorias cat ON cat.id = m.categoria_id
-    JOIN contas c ON c.id = m.conta_id`;
+    JOIN contas c ON c.id = m.conta_id
+    LEFT JOIN contas_fixas cf ON cf.id = m.conta_fixa_id`;
 
 export async function listar(usuarioId, f) {
   const params = [usuarioId, today()];
@@ -36,7 +39,8 @@ export async function listar(usuarioId, f) {
 
   params.push(f.limite, (f.pagina - 1) * f.limite);
   const rows = await db.query(
-    `SELECT x.*, count(*) OVER() AS total_itens, COALESCE(sum(x.valor) OVER(), 0) AS soma_valor
+    `SELECT x.*, count(*) OVER() AS total_itens, COALESCE(sum(x.valor) OVER(), 0) AS soma_valor,
+            COALESCE(sum(CASE WHEN x.tipo = 'receita' THEN x.valor ELSE -x.valor END) OVER(), 0) AS resultado
        FROM (${SELECT_MOV} WHERE ${where.join(' AND ')}) x
       ORDER BY x.data DESC, x.criado_em DESC
       LIMIT $${params.length - 1} OFFSET $${params.length}`,
@@ -46,20 +50,25 @@ export async function listar(usuarioId, f) {
   // Quando a página está vazia, as agregações de janela não retornam: consulta a contagem à parte.
   let total = rows[0]?.total_itens ?? 0;
   let soma = rows[0]?.soma_valor ?? '0';
+  let resultado = rows[0]?.resultado ?? '0';
   if (!rows.length && f.pagina > 1) {
     const [agg] = await db.query(
-      `SELECT count(*) AS total, COALESCE(sum(m.valor), 0) AS soma FROM movimentacoes m
+      `SELECT count(*) AS total, COALESCE(sum(m.valor), 0) AS soma,
+              COALESCE(sum(CASE WHEN m.tipo = 'receita' THEN m.valor ELSE -m.valor END), 0) AS resultado
+         FROM movimentacoes m
         WHERE ${where.join(' AND ')} AND $2::date IS NOT NULL`,
       params.slice(0, -2),
     );
     total = agg.total;
     soma = agg.soma;
+    resultado = agg.resultado;
   }
 
   return {
-    itens: rows.map(({ total_itens: _t, soma_valor: _s, ...m }) => m),
+    itens: rows.map(({ total_itens: _t, soma_valor: _s, resultado: _r, ...m }) => m),
     total: Number(total),
     somaValor: soma,
+    resultado, // receitas - despesas
     pagina: f.pagina,
     limite: f.limite,
   };
@@ -136,6 +145,13 @@ export async function alterarStatus(usuarioId, id, { status, dataEfetivacao }) {
 export async function excluir(usuarioId, id) {
   await db.tx(async (tx) => {
     const antes = await lockOwned(tx, usuarioId, id);
+    // Remover uma parcela avulsa deixaria a contagem da conta fixa incompleta para sempre.
+    if (antes.conta_fixa_id) {
+      const [fixa] = await tx.query('SELECT encerrada_em FROM contas_fixas WHERE id = $1', [antes.conta_fixa_id]);
+      if (!fixa.encerrada_em) {
+        throw AppError.conflict('Este lançamento faz parte de uma conta fixa. Para cancelar os próximos, encerre a conta fixa.');
+      }
+    }
     await tx.query('DELETE FROM movimentacoes WHERE id = $1 AND usuario_id = $2', [id, usuarioId]);
     await audit(tx, { usuarioId, entidade: 'movimentacao', entidadeId: id, acao: 'excluir', antes });
   });

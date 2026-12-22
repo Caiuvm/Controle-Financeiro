@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useApiMutation } from '../hooks/useApiMutation';
 import { useContas } from '../hooks/useLookups';
 import { useConfirm } from '../components/ConfirmDialog';
+import { useAbrirNovo } from '../hooks/useAbrirNovo';
 import { useForm } from '../hooks/useForm';
 import { api } from '../api/client';
 import { TIPOS_CONTA, formatDate, parseMoneyInput, toMoneyInput } from '../utils/format';
@@ -56,7 +57,7 @@ function ContaForm({ inicial, onSubmit, onCancel, saving }) {
 
 export default function Contas() {
   const confirm = useConfirm();
-  const [modal, setModal] = useState(null);
+  const [modal, setModal] = useState(useAbrirNovo() ? {} : null);
   const { data: contas, isLoading, error, refetch } = useContas(true);
   const close = () => setModal(null);
 
@@ -79,7 +80,7 @@ export default function Contas() {
 
   return (
     <>
-      <PageHeader title="Contas" subtitle={contas && <>Saldo total das contas ativas: <Money value={total} signed /></>}>
+      <PageHeader title="Contas e carteiras" subtitle={contas && <>Saldo total das contas ativas: <Money value={total} signed /></>}>
         <button type="button" className="btn btn--primary" onClick={() => setModal({})}>
           <Icon name="plus" size={18} /> Nova conta
         </button>
@@ -87,7 +88,10 @@ export default function Contas() {
 
       {isLoading && <PageLoader />}
       {error && <ErrorState error={error} onRetry={refetch} />}
-      {contas && !contas.length && <EmptyState icon="wallet" title="Nenhuma conta cadastrada" />}
+      {contas && !contas.length && <EmptyState icon="wallet" title="Nenhuma conta cadastrada"
+        action={<button type="button" className="btn btn--primary" onClick={() => setModal({})}>Nova conta</button>}>
+        Cadastre onde seu dinheiro fica: banco, carteira, poupança.
+      </EmptyState>}
       <div className="grid grid--cards">
         {contas?.map((c) => (
           <article key={c.id} className={`card account ${c.ativa ? '' : 'is-inactive'}`}>

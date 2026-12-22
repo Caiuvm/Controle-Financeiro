@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Manual do Usuário — Controle Financeiro</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  :root {
+    --brand: #0f766e; --brand-soft: #ccfbf1; --ink: #1e293b; --muted: #64748b;
+    --line: #e2e8f0; --pos: #16a34a; --neg: #dc2626; --warn: #b45309; --warn-soft: #fef3c7;
+    --danger-soft: #fee2e2; --ok-soft: #dcfce7; --card: #f8fafc;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1, h2, h3 { color: var(--ink); line-height: 1.25; }
+  h2 { font-size: 17pt; margin: 0 0 4px; padding-bottom: 6px; border-bottom: 3px solid var(--brand); break-after: avoid; }
+  h3 { font-size: 12pt; margin: 18px 0 6px; color: var(--brand); break-after: avoid; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0; padding-left: 20px; }
+  li { margin: 3px 0; }
+  .chapter { break-before: page; }
+  .chapter-num { font-size: 9pt; font-weight: 700; color: var(--brand); letter-spacing: .08em; text-transform: uppercase; }
+  .lead { color: var(--muted); font-size: 11pt; margin-bottom: 12px; }
+
+  /* Capa */
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover__top { margin-top: 40mm; }
+  .logo { width: 64px; height: 64px; border-radius: 16px; background: var(--brand); display: grid; place-items: center; margin-bottom: 24px; }
+  .cover h1 { font-size: 34pt; margin: 0; }
+  .cover .sub { font-size: 15pt; color: var(--muted); margin-top: 8px; }
+  .cover .bar { height: 6px; width: 120px; background: var(--brand); border-radius: 3px; margin: 28px 0; }
+  .cover .access { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; font-size: 11pt; }
+  .cover .access strong { color: var(--brand); }
+
+  /* Sumário */
+  .toc ol { list-style: none; padding: 0; counter-reset: toc; }
+  .toc li { counter-increment: toc; display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 11pt; }
+  .toc li::before { content: counter(toc, decimal-leading-zero); color: var(--brand); font-weight: 700; width: 24px; }
+  .toc li span { color: var(--muted); margin-left: auto; font-size: 9.5pt; }
+
+  /* Caixas */
+  .box { border-radius: 8px; padding: 10px 14px; margin: 10px 0; break-inside: avoid; border-left: 4px solid; }
+  .tip { background: var(--brand-soft); border-color: var(--brand); }
+  .warn { background: var(--warn-soft); border-color: #d97706; }
+  .box strong:first-child { display: block; margin-bottom: 2px; }
+
+  /* Passos */
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps > li { counter-increment: s; position: relative; padding-left: 34px; margin: 8px 0; break-inside: avoid; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; font-size: 9.5pt; display: grid; place-items: center; }
+
+  /* Tabelas */
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 9.8pt; break-inside: avoid; }
+  th { text-align: left; background: var(--card); color: var(--muted); font-weight: 600; font-size: 8.8pt; text-transform: uppercase; letter-spacing: .03em; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+
+  /* Elementos de interface simulados */
+  .ui { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: #fff; margin: 10px 0; break-inside: avoid; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  .ui-caption { font-size: 8.5pt; color: var(--muted); text-align: center; margin-top: -4px; margin-bottom: 10px; font-style: italic; }
+  .btn { display: inline-block; padding: 2px 9px; border-radius: 6px; font-size: 9pt; font-weight: 600; background: var(--brand); color: #fff; white-space: nowrap; }
+  .btn--ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 8.5pt; font-weight: 600; background: #f1f5f9; color: var(--muted); white-space: nowrap; }
+  .badge.ok { background: var(--ok-soft); color: #15803d; }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .badge.danger { background: var(--danger-soft); color: #b91c1c; }
+  .pos { color: var(--pos); font-weight: 600; } .neg { color: var(--neg); font-weight: 600; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+  .stat small { color: var(--muted); font-size: 8pt; display: block; }
+  .stat b { font-size: 12pt; }
+  .stat em { font-style: normal; font-size: 7.5pt; display: block; }
+  .budget { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .budget .item { border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+  .budget .head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+  .progress { height: 8px; background: #e2e8f0; border-radius: 4px; margin: 6px 0; overflow: hidden; }
+  .progress i { display: block; height: 100%; border-radius: 4px; }
+  .foot { display: flex; justify-content: space-between; font-size: 8.5pt; color: var(--muted); }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+  .form-mock { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 9pt; }
+  .form-mock div { border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+  .form-mock small { display: block; color: var(--muted); font-size: 7.8pt; }
+  .form-mock .full { grid-column: 1 / -1; }
+  .flow { display: flex; align-items: center; gap: 6px; justify-content: center; margin: 10px 0; flex-wrap: nowrap; break-inside: avoid; }
+  .flow .node { border: 2px solid var(--brand); border-radius: 8px; padding: 5px 8px; font-weight: 600; font-size: 9pt; background: #fff; text-align: center; }
+  .flow .node small { display: block; font-weight: 400; color: var(--muted); font-size: 8pt; }
+  .flow .arrow { color: var(--brand); font-size: 16pt; font-weight: 700; }
+  .menu-list { columns: 2; column-gap: 24px; list-style: none; padding: 0; }
+  .menu-list li { break-inside: avoid; padding: 4px 0; }
+  .menu-list b { color: var(--brand); }
+  .faq dt { font-weight: 700; margin-top: 10px; break-after: avoid; }
+  .faq dd { margin: 2px 0 0; color: #334155; }
+  .footer-note { margin-top: 30px; color: var(--muted); font-size: 9pt; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- CAPA -->
+<section class="cover">
+  <div class="cover__top">
+    <div class="logo">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+    </div>
+    <h1>Controle Financeiro</h1>
+    <div class="sub">Manual do Usuário · versão 2.0</div>
+    <div class="bar"></div>
+    <p style="font-size:12pt; max-width: 135mm;">Um guia simples para você organizar suas contas, registrar receitas e despesas,
+      controlar orçamentos, acompanhar metas e entender para onde vai o seu dinheiro.</p>
+  </div>
+  <div class="access">
+    Endereço do sistema: <strong>https://caiuvm.github.io/Controle-Financeiro/</strong><br>
+    Funciona no computador, tablet e celular, direto pelo navegador. Não precisa instalar nada.
+  </div>
+</section>
+
+<!-- SUMÁRIO -->
+<section class="chapter toc">
+  <h2>Sumário</h2>
+  <ol>
+    <li>Primeiros passos: criar conta e entrar <span>cadastro, login e senha</span></li>
+    <li>Conhecendo a tela principal <span>menu, sininho e perfil</span></li>
+    <li>Dashboard (painel inicial) <span>visão geral das finanças</span></li>
+    <li>Contas e carteiras <span>onde o dinheiro está guardado</span></li>
+    <li>Receitas e despesas <span>como registrar o que entra e sai</span></li>
+    <li>Contas fixas <span>salário, aluguel, faculdade...</span></li>
+    <li>Transferências <span>mover dinheiro entre contas</span></li>
+    <li>Categorias <span>organizar os lançamentos</span></li>
+    <li>Orçamentos <span>limites mensais de gastos</span></li>
+    <li>Metas financeiras <span>objetivos e reservas</span></li>
+    <li>Relatórios <span>gráficos, CSV e PDF</span></li>
+    <li>Notificações <span>alertas automáticos</span></li>
+    <li>Meu perfil <span>dados e troca de senha</span></li>
+    <li>Rotina recomendada e dúvidas frequentes <span>dicas práticas</span></li>
+  </ol>
+
+  <div class="box tip">
+    <strong>Como o sistema pensa</strong>
+    Tudo gira em torno de três ideias: <b>Contas</b> (onde o dinheiro está: banco, carteira, poupança),
+    <b>Movimentações</b> (receitas que entram e despesas que saem dessas contas) e <b>Categorias</b>
+    (o "assunto" de cada movimentação: alimentação, moradia, salário...). Orçamentos, metas e relatórios
+    são construídos a partir disso.
+  </div>
+
+  <div class="flow">
+    <div class="node">Contas<small>onde o dinheiro está</small></div>
+    <span class="arrow">+</span>
+    <div class="node">Receitas e Despesas<small>o que entra e sai</small></div>
+    <span class="arrow">+</span>
+    <div class="node">Categorias<small>o assunto de cada lançamento</small></div>
+    <span class="arrow">→</span>
+    <div class="node">Dashboard, Orçamentos<br>e Relatórios<small>análise automática</small></div>
+  </div>
+
+  <div class="box warn">
+    <strong>Privacidade</strong>
+    Cada pessoa tem sua própria conta de acesso. Ninguém que usa o sistema enxerga os lançamentos de outra pessoa.
+  </div>
+</section>
+
+<!-- 1. PRIMEIROS PASSOS -->
+<section class="chapter">
+  <div class="chapter-num">Capítulo 1</div>
+  <h2>Primeiros passos: criar conta e entrar</h2>
+  <p class="lead">Você só precisa de um e-mail e uma senha para começar.</p>
+
+  <h3>Criar sua conta</h3>
+  <ol class="steps">
+    <li>Acesse <b>https://caiuvm.github.io/Controle-Financeiro/</b>.</li>
+    <li>Na tela de login, clique em <b>Criar conta</b>.</li>
+    <li>Preencha <b>Nome</b>, <b>E-mail</b>, <b>Senha</b> e <b>Confirmar senha</b>.
+      A senha precisa ter <b>no mínimo 8 caracteres, com letras e números</b> (ex.: <i>casa2026verde</i>).</li>
+    <li>Clique em <span class="btn">Criar conta</span>. Você já entra direto no sistema.</li>
+  </ol>
+
+  <div class="box tip">
+    <strong>Sua conta já vem pronta para usar</strong>
+    Todo usuário novo ganha automaticamente uma conta chamada <b>Carteira</b> (dinheiro em espécie, saldo zero)
+    e um conjunto de <b>categorias padrão</b>, como Salário, Alimentação, Moradia, Transporte e Saúde.
+  </div>
+
+  <h3>Entrar no sistema</h3>
+  <p>Na tela inicial, informe seu e-mail e senha e clique em <b>Entrar</b>. O sistema mantém você conectado
+    por alguns dias neste aparelho. Para sair, use <b>Sair</b> no final do menu lateral.</p>
+
+  <div class="box warn">
+    <strong>Primeiro acesso do dia pode demorar</strong>
+    O servidor "descansa" quando ninguém usa o sistema por alguns minutos. No primeiro acesso depois disso,
+    o login pode levar <b>até 1 minuto</b>. É normal: aguarde e <b>não clique várias vezes</b> no botão.
+  </div>
+
+  <h3>Esqueci minha senha</h3>
+  <p>Na tela de login existe o link <b>Esqueci minha senha</b>. Por enquanto, o e-mail de recuperação não é enviado
+    automaticamente: <b>entre em contato com o administrador do sistema</b>, que vai gerar e enviar a você
+    um link para criar uma nova senha. O link vale por 1 hora e só pode ser usado uma vez.</p>
+
+  <div class="box warn">
+    <strong>Muitas tentativas</strong>
+    Por segurança, depois de várias tentativas de login erradas em pouco tempo aparece a mensagem
+    <i>"Muitas tentativas. Tente novamente em alguns minutos."</i> Espere cerca de 15 minutos e tente de novo.
+  </div>
+</section>
+
+<!-- 2. TELA PRINCIPAL -->
+<section class="chapter">
+  <div class="chapter-num">Capítulo 2</div>
+  <h2>Conhecendo a tela principal</h2>
+  <p class="lead">O menu fica à esquerda no computador. No celular, os atalhos ficam na barra de baixo da tela, e o botão <b>Mais</b> abre o menu completo.</p>
+
+  <h3>Itens do menu</h3>
+  <ul class="menu-list">
+    <li><b>Dashboard</b>: resumo geral das finanças.</li>
+    <li><b>Receitas</b>: dinheiro que entra (salário, vendas...).</li>
+    <li><b>Despesas</b>: dinheiro que sai (contas, compras...).</li>
+    <li><b>Contas fixas</b>: o que se repete todo mês.</li>
+    <li><b>Contas e carteiras</b>: bancos, carteira, poupança etc.</li>
+    <li><b>Transferências</b>: mover dinheiro entre suas contas.</li>
+    <li><b>Categorias</b>: tipos de receita e de despesa.</li>
+    <li><b>Orçamentos</b>: limite de gasto por categoria no mês.</li>
+    <li><b>Metas</b>: objetivos como viagem ou reserva.</li>
+    <li><b>Relatórios</b>: gráficos, comparativos e exportação.</li>
+    <li><b>Seu nome</b> (rodapé do menu): abre o perfil.</li>
+    <li><b>Sair</b>: encerra a sessão neste aparelho.</li>
+  </ul>
+
+  <h3>O sininho de notificações 🔔</h3>
+  <p>No canto superior direito fica o sininho. O número vermelho sobre ele mostra quantos <b>alertas não lidos</b>
+    você tem: contas vencendo, orçamento estourando, metas atingidas. Veja o Capítulo 12.</p>
+
+  <h3>Filtro de período</h3>
+  <p>Várias telas (Dashboard, Receitas, Despesas, Relatórios) têm uma caixa para escolher o período analisado.
+    As setas ‹ › ao lado dela avançam ou voltam um mês.</p>
+  <table>
+    <tr><th style="width:35%">Opção</th><th>O que mostra</th></tr>
+    <tr><td>Este mês</td><td>Do dia 1 até o último dia do mês atual (é o padrão).</td></tr>
+    <tr><td>Próximo mês</td><td>O mês seguinte inteiro. Bom para ver o que já está programado.</td></tr>
+    <tr><td>Mês passado</td><td>O mês anterior inteiro.</td></tr>
+    <tr><td>Últimos 3 meses / 6 meses</td><td>Trimestre ou semestre até hoje.</td></tr>
+    <tr><td>Este ano</td><td>De 1º de janeiro até o fim do ano.</td></tr>
+    <tr><td>Personalizado</td><td>Você escolhe a data inicial e a data final.</td></tr>
+    <tr><td>Todo o período</td><td>Só em Receitas e Despesas: mostra tudo, sem limite de data.</td></tr>
+  </table>
+
+  <h3>Mensagens e confirmações</h3>
+  <p>Depois de salvar algo, aparece uma mensagem rápida de confirmação (ex.: <i>"Despesa cadastrada."</i>).
+    Antes de excluir qualquer item, o sistema sempre pede confirmação.</p>
+</section>
+
+<!-- 3. DASHBOARD -->
+<section class="chapter">
+  <div class="chapter-num">Capítulo 3</div>
+  <h2>Dashboard (painel inicial)</h2>
+  <p class="lead">É a primeira tela depois do login: uma fotografia das suas finanças no período escolhido.</p>
+
+  <div class="ui">
+    <div class="stats">
+      <div class="stat"><small>Saldo total</small><b>R$ 4.250,00</b><em style="color:#64748b">Previsto em 31/12: R$ 3.800,00</em></div>
+      <div class="stat"><small>Receitas</small><b class="pos">R$ 5.000,00</b><em class="pos">▲ 4,2% vs. período anterior</em></div>
+      <div class="stat"><small>Despesas</small><b class="neg">R$ 3.180,00</b><em class="pos">▼ 6,0% vs. período anterior</em></div>
+      <div class="stat"><small>Resultado do período</small><b class="pos">R$ 1.820,00</b><em style="color:#64748b">Pendentes: -R$ 450,00</em></div>
+    </div>
+  </div>
+  <div class="ui-caption">Exemplo dos quatro cartões do topo do Dashboard (valores ilustrativos)</div>
+
+  <h3>Os cartões do topo</h3>
+  <table>
+    <tr><th style="width:26%">Cartão</th><th>O que significa</th></tr>
+    <tr><td><b>Saldo total</b></td><td>Soma do saldo de todas as suas contas <b>ativas</b>, hoje. Só considera o que já foi pago ou recebido.
+      Quando o período vai além de hoje, a linha <b>Previsto</b> mostra como o saldo deve ficar depois de pagar e receber tudo o que está pendente até lá.</td></tr>
+    <tr><td><b>Receitas</b></td><td>Total de receitas do período. A seta compara com o período anterior de mesmo tamanho.</td></tr>
+    <tr><td><b>Despesas</b></td><td>Total de despesas do período. Aqui, seta para baixo em <span class="pos">verde</span> é bom: você gastou menos.</td></tr>
+    <tr><td><b>Resultado do período</b></td><td>Receitas menos despesas. Verde = sobrou dinheiro; vermelho = gastou mais do que ganhou.
+      A linha "Pendentes" mostra o saldo do que ainda está para receber menos o que está para pagar.</td></tr>
+  </table>
+
+  <p>Os botões <b>+ Despesa</b> e <b>+ Receita</b>, no topo, abrem direto o formulário de um novo lançamento.</p>
+
+  <h3>Os blocos abaixo</h3>
+  <table>
+    <tr><th style="width:28%">Bloco</th><th>O que mostra</th></tr>
+    <tr><td><b>Movimentações recentes</b></td><td>Os lançamentos do período. Use <b>Todas</b>, <b>Receitas</b> ou <b>Despesas</b> para filtrar,
+      o lápis para editar e <b>Exportar</b> para baixar a planilha do período. A etiqueta <span class="badge ok">Mensal</span> indica conta fixa.
+      <b>Ver todas as movimentações</b> abre a lista completa, com receitas e despesas juntas.</td></tr>
+    <tr><td><b>Despesas por categoria</b></td><td>Gráfico de rosca com o valor e a porcentagem de cada categoria.</td></tr>
+    <tr><td><b>Orçamentos do mês</b></td><td>Quanto já foi gasto do limite de cada categoria. A barra fica amarela a partir de 80%.</td></tr>
+    <tr><td><b>Metas</b></td><td>O andamento dos seus objetivos e o botão <b>Nova meta</b>.</td></tr>
+    <tr><td><b>Próximos vencimentos</b></td><td>As despesas atrasadas e as que vencem nos próximos 30 dias.</td></tr>
+    <tr><td><b>Saldo por conta</b></td><td>Quanto há em cada conta e o botão <b>Adicionar conta</b>.</td></tr>
+    <tr><td><b>Contas fixas</b></td><td>As contas fixas do período, com a caixinha para marcar o que você já pagou ou recebeu.</td></tr>
+  </table>
+
+  <div class="box warn">
+    <strong>O botão "Pagar" não faz o pagamento no banco</strong>
+    Ele só registra aqui que você já pagou: a despesa passa para <i>Paga</i>, com a data de hoje, e o valor sai do saldo da conta.
+    O pagamento de verdade continua sendo feito no app do seu banco.
+  </div>
+
+  <div class="box tip">
+    <strong>Dica</strong>
+    Se o Dashboard estiver vazio, comece cadastrando suas contas (Capítulo 4) e lançando a primeira receita (Capítulo 5).
+  </div>
+</section>
+
+<!-- 4. CONTAS -->
+<section class="chapter">
+  <div class="chapter-num">Capítulo 4</div>
+  <h2>Contas e carteiras</h2>
+  <p class="lead">Uma "conta" é qualquer lugar onde você guarda dinheiro: conta do banco, poupança, carteira física, Pix/carteira digital, investimentos.</p>
+
+  <h3>Cadastrar uma conta</h3>
+  <ol class="steps">
+    <li>No menu, clique em <b>Contas e carteiras</b> e depois em <span class="btn">+ Nova conta</span>.</li>
+    <li>Preencha o <b>Nome</b> (ex.: <i>Nubank</i>, <i>Caixa Poupança</i>) e escolha o <b>Tipo</b>:
+      Dinheiro em espécie, Conta corrente, Conta poupança, Carteira digital, Investimentos ou Outro.</li>
+    <li>Informe o <b>Saldo inicial</b>: quanto havia na conta na <b>Data de abertura</b> informada.
+      Se a conta começa no cheque especial, use um valor negativo.</li>
+    <li>Clique em <span class="btn">Salvar</span>.</li>
+  </ol>
+
+  <div class="box tip">
+    <strong>Qual saldo inicial colocar?</strong>
+    O jeito mais simples: abra o app do banco, veja o saldo de <b>hoje</b>, coloque esse valor como saldo inicial
+    e a data de hoje como data de abertura. A partir daí, registre tudo o que entrar e sair.
+  </div>
+
+  <h3>Como o saldo é calculado</h3>
+  <p>O sistema calcula o saldo automaticamente. Você nunca precisa digitá-lo de novo:</p>
+  <p style="text-align:center; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px; font-weight:600;">
+    Saldo = Saldo inicial + Receitas recebidas − Despesas pagas ± Transferências
+  </p>
+  <p>Lançamentos <b>pendentes</b> (ainda não pagos ou recebidos) <b>não</b> alteram o saldo. Eles só passam a contar
+    quando você marca como pago ou recebido.</p>
+
+  <h3>Editar, desativar e excluir</h3>
+  <ul>
+    <li><b>Editar</b>: altera nome, tipo, saldo inicial, data ou descrição.</li>
+    <li><b>Desativar</b>: a conta deixa de aparecer nos novos lançamentos e sai do <i>Saldo total</i>, mas o histórico é mantido.
+      Use quando encerrar uma conta. É possível <b>Reativar</b> depois.</li>
+    <li><b>Excluir</b> (ícone de lixeira): só funciona para contas <b>sem movimentações</b>. Se já houver lançamentos, desative-a.</li>
+  </ul>
+</section>
+
+<!-- 5. RECEITAS E DESPESAS -->
+<section class="chapter">
+  <div class="chapter-num">Capítulo 5</div>
+  <h2>Receitas e despesas</h2>
+  <p class="lead">É aqui que você registra o dia a dia: tudo o que entra (receitas) e tudo o que sai (despesas). As duas telas funcionam do mesmo jeito.</p>
+
+  <h3>Registrar uma despesa</h3>
+  <ol class="steps">
+    <li>No menu, clique em <b>Despesas</b> e depois em <span class="btn">+ Nova despesa</span>.</li>
+    <li>Preencha o formulário:
+      <div class="ui form-mock" style="margin-top:6px">
+        <div class="full"><small>Descrição</small>Conta de luz — dezembro</div>
+        <div><small>Valor</small>R$ 182,40</div>
+        <div><small>Data de vencimento</small>20/12/2026</div>
+        <div><small>Categoria</small><span class="dot" style="background:#9333ea"></span>Moradia</div>
+        <div><small>Conta de origem</small>Nubank</div>
+        <div><small>Status</small>Pendente</div>
+        <div><small>Observações (opcional)</small>Débito automático</div>
+      </div>
+    </li>
+    <li>Clique em <span class="btn">Salvar</span>.</li>
+  </ol>
+
+  <table>
+    <tr><th style="width:26%">Campo</th><th>Para que serve</th></tr>
+    <tr><td><b>Descrição</b></td><td>Um nome curto para reconhecer o lançamento (ex.: "Mercado", "Aluguel").</td></tr>
+    <tr><td><b>Valor</b></td><td>Sempre positivo. O sistema já sabe que despesa diminui e receita aumenta o saldo.</td></tr>
+    <tr><td><b>Data de vencimento</b> / <b>Data de recebimento</b></td><td>Quando a despesa vence ou quando a receita é (ou será) recebida.
+      É essa data que define em qual mês o lançamento aparece nos relatórios e orçamentos.</td></tr>
+    <tr><td><b>Categoria</b></td><td>O assunto do lançamento (Alimentação, Saúde, Salário...).</td></tr>
+    <tr><td><b>Conta de origem / destino</b></td><td>De qual conta o dinheiro sai (despesa) ou para qual conta entra (receita).</td></tr>
+    <tr><td><b>Status</b></td><td><b>Pendente</b> = ainda não pagou/recebeu. <b>Paga</b> / <b>Recebida</b> = já aconteceu.
+      Ao escolher Paga/Recebida, aparece o campo com a data do pagamento ou recebimento.</td></tr>
+  </table>
+
+  <div class="box tip">
+    <strong>Pendente ou pago? Entenda a diferença</strong>
+    Lance a conta de luz como <b>Pendente</b> assim que a fatura chegar: ela aparece em "Próximos vencimentos" e você recebe alertas
+    perto do vencimento. No dia em que pagar, clique em <b>Paguei</b> na linha para marcá-la como paga. Só então o saldo da conta diminui.
+    Por padrão, uma nova <b>receita</b> já vem como <i>Recebida</i> (ou <i>Pendente</i>, se a data for futura) e uma nova <b>despesa</b> vem como <i>Pendente</i>.
+  </div>
+
+  <h3>A lista de lançamentos</h3>
+  <p>Cada linha mostra descrição, categoria, conta, data, status e valor. A situação aparece em etiquetas coloridas:</p>
+  <p>
+    <span class="badge ok">Paga / Recebida</span>&nbsp;
+    <span class="badge">Pendente</span>&nbsp;
+    <span class="badge warn">Vence em breve</span>&nbsp;
+    <span class="badge danger">Vencida</span>
+  </p>
+  <p>Os botões no fim de cada linha:</p>
+  <table>
+    <tr><th style="width:26%">Botão</th><th>Ação</th></tr>
+    <tr><td><b>✓ Paguei</b> / <b>✓ Recebi</b></td><td>Marca como paga/recebida com a data de hoje. O saldo da conta é atualizado na hora.</td></tr>
+    <tr><td><b>↶</b> (desfazer)</td><td>Aparece em lançamentos já pagos: volta o lançamento para <i>Pendente</i>.</td></tr>
+    <tr><td><b>✎</b> (lápis)</td><td>Edita qualquer informação do lançamento.</td></tr>
+    <tr><td><b>🗑</b> (lixeira)</td><td>Exclui o lançamento. Se ele já estava pago, o saldo é recalculado.</td></tr>
+    <tr><td><b>Calendário</b></td><td>Aparece no lugar da lixeira quando o lançamento é de uma conta fixa: leva para a tela <b>Contas fixas</b> (Capítulo 6).</td></tr>
+  </table>
+
+  <h3>Filtros e busca</h3>
+  <p>Acima da lista é possível filtrar por <b>período</b>, <b>status</b> (pendentes, pagas, vencidas), <b>categoria</b>,
+    <b>conta</b> e buscar pela <b>descrição</b>. O <b>total</b> no topo da tela soma apenas o que está sendo exibido,
+    o que é ótimo para responder perguntas como <i>"quanto gastei com alimentação este mês?"</i>.</p>
+</section>
+
+<!-- 6. CONTAS FIXAS -->
+<section class="chapter" style="zoom:.91">
+  <div class="chapter-num">Capítulo 6</div>
+  <h2>Contas fixas</h2>
+  <p class="lead">Para tudo que se repete todo mês: salário, aluguel, internet, faculdade, financiamento.
+    Você cadastra <b>uma vez</b> e o sistema lança os meses seguintes sozinho em Receitas ou Despesas.</p>
+
+  <div class="ui">
+    <div style="display:flex; justify-content:space-between; font-weight:600"><span><span class="dot" style="background:#4f46e5"></span>Faculdade</span><span class="badge ok">Em dia</span></div>
+    <div style="font-size:9pt; color:#64748b">Educação · Nubank</div>
+    <div style="margin-top:4px"><b>R$ 300,00</b> <span style="font-size:9pt; color:#64748b">por mês</span></div>
+    <div class="progress"><i style="width:27.8%; background:var(--brand)"></i></div>
+    <div class="foot"><span>10 de 36 pagas (R$ 3.000,00)</span><span>Faltam R$ 7.800,00</span><span>Termina em jan/2029</span></div>
+    <div style="display:flex; gap:8px; margin-top:8px; font-size:9pt">
+      <span class="badge ok">☑ out/26</span><span class="badge ok">☑ nov/26</span><span class="badge">☐ dez/26</span><span class="badge">☐ jan/27</span>
+    </div>
+  </div>
+  <div class="ui-caption">Exemplo de uma despesa fixa (valores ilustrativos)</div>
+
+  <h3>Cadastrar</h3>
+  <ol class="steps">
+    <li>No menu, clique em <b>Contas fixas</b> e escolha <span class="btn">+ Nova despesa fixa</span> ou <span class="btn">+ Nova receita fixa</span>.</li>
+    <li>Preencha o <b>Nome</b>, o <b>Valor por mês</b> e a data do <b>próximo</b> vencimento ou recebimento.</li>
+    <li>Diga quanto tempo dura:
+      <ul>
+        <li><b>Tem fim</b> (faculdade, financiamento): informe o <b>Total de meses</b> e quantas parcelas <b>já foram pagas</b> antes do cadastro.
+          Elas contam no progresso, mas não mexem no saldo.</li>
+        <li><b>Não tem fim</b> (salário, aluguel, internet): marque <b>Sem data para acabar</b>. O sistema mantém os próximos meses sempre lançados.</li>
+      </ul></li>
+    <li>Escolha a <b>Categoria</b> e a <b>conta</b>, e clique em <span class="btn">Salvar</span>.</li>
+  </ol>
+
+  <h3>Todo mês: marque a caixinha</h3>
+  <p>Quando pagar ou receber, marque a caixinha do mês. O saldo da conta é atualizado na hora, com a data de hoje.
+    Marcou sem querer? Desmarque e o lançamento volta para pendente. Dá para marcar também pelo Dashboard e pelas telas Receitas e Despesas.</p>
+
+  <div class="box tip">
+    <strong>O saldo só muda quando você marca</strong>
+    Os meses futuros ficam como <b>Pendente</b>: já aparecem no resultado do mês, nos orçamentos e no saldo previsto,
+    mas o dinheiro só sai (ou entra) na conta depois que você marca a caixinha.
+  </div>
+
+  <h3>Editar, encerrar ou excluir</h3>
+  <table>
+    <tr><th style="width:20%">Ação</th><th>O que acontece</th></tr>
+    <tr><td><b>Editar</b></td><td>Muda nome, valor, dia, total de meses, categoria ou conta. Vale <b>de hoje em diante</b>: o que já foi pago ou está atrasado não muda.
+      Use quando o aluguel subir ou o salário aumentar.</td></tr>
+    <tr><td><b>Encerrar</b></td><td>Use quando a conta acabar antes do previsto. Os lançamentos pendentes são removidos, <b>inclusive os atrasados</b>, e os pagos ficam no histórico.
+      Não é possível reabrir.</td></tr>
+    <tr><td><b>Excluir</b></td><td>Só aparece enquanto nenhum mês foi marcado. Apaga a conta fixa e todos os seus lançamentos.</td></tr>
+  </table>
+
+  <div class="box warn">
+    <strong>Um mês veio com valor diferente?</strong>
+    Edite só aquele lançamento em <b>Despesas</b> ou <b>Receitas</b> (lápis ✎). Os outros meses continuam com o valor normal.
+  </div>
+</section>
+
+<!-- 7. TRANSFERÊNCIAS -->
+<section class="chapter">
+  <div class="chapter-num">Capítulo 7</div>
+  <h2>Transferências</h2>
+  <p class="lead">Use quando o dinheiro muda de lugar, mas continua sendo seu: sacar dinheiro no caixa eletrônico, guardar na poupança, mandar para outra conta sua.</p>
+
+  <div class="flow">
+    <div class="node">Nubank<small>− R$ 300,00</small></div>
+    <span class="arrow">→</span>
+    <div class="node">Carteira<small>+ R$ 300,00</small></div>
+  </div>
+  <div class="ui-caption">Exemplo: saque de R$ 300 no caixa eletrônico</div>
+
+  <h3>Fazer uma transferência</h3>
+  <ol class="steps">
+    <li>No menu, clique em <b>Transferências</b> e depois em <span class="btn">Nova transferência</span>.</li>
+    <li>Escolha a <b>Conta de origem</b> (de onde sai; o saldo atual aparece abaixo) e a <b>Conta de destino</b> (para onde vai).</li>
+    <li>Informe o <b>Valor</b>, a <b>Data</b> e, se quiser, uma descrição. Clique em <span class="btn">Transferir</span>.</li>
+  </ol>
+
+  <div class="box warn">
+    <strong>Não lance transferência como despesa</strong>
+    Transferências <b>não contam</b> como receita nem como despesa, por isso não distorcem seus relatórios.
+    Se você lançasse "guardar R$ 500 na poupança" como despesa, pareceria que você gastou R$ 500.
+  </div>
+
+  <ul>
+    <li>É preciso ter <b>pelo menos duas contas ativas</b> para transferir.</li>
+    <li>Para corrigir um erro, use a <b>lixeira</b> da linha (<i>Desfazer</i>): os saldos das duas contas voltam ao que eram.</li>
+  </ul>
+</section>
+
+<!-- 8. CATEGORIAS -->
+<section class="chapter">
+  <div class="chapter-num">Capítulo 8</div>
+  <h2>Categorias</h2>
+  <p class="lead">Categorias agrupam os lançamentos por assunto. São elas que alimentam os gráficos, os orçamentos e os relatórios.</p>
+
+  <h3>Categorias padrão</h3>
+  <table>
+    <tr><th style="width:50%">Despesas</th><th>Receitas</th></tr>
+    <tr>
+      <td>
+        <span class="dot" style="background:#ea580c"></span>Alimentação &nbsp;
+        <span class="dot" style="background:#9333ea"></span>Moradia &nbsp;
+        <span class="dot" style="background:#0891b2"></span>Transporte<br>
+        <span class="dot" style="background:#4f46e5"></span>Educação &nbsp;
+        <span class="dot" style="background:#dc2626"></span>Saúde &nbsp;
+        <span class="dot" style="background:#db2777"></span>Lazer<br>
+        <span class="dot" style="background:#ca8a04"></span>Assinaturas &nbsp;
+        <span class="dot" style="background:#64748b"></span>Outros
+      </td>
+      <td>
+        <span class="dot" style="background:#16a34a"></span>Salário &nbsp;
+        <span class="dot" style="background:#0d9488"></span>Freelance<br>
+        <span class="dot" style="background:#2563eb"></span>Investimentos &nbsp;
+        <span class="dot" style="background:#64748b"></span>Outros
+      </td>
+    </tr>
+  </table>
+  <p>As categorias padrão têm a etiqueta <span class="badge">Padrão</span> e não podem ser editadas nem excluídas.</p>
+
+  <h3>Criar sua própria categoria</h3>
+  <ol class="steps">
+    <li>Em <b>Categorias</b>, clique em <span class="btn">+ Nova categoria</span>.</li>
+    <li>Dê um <b>Nome</b> (ex.: <i>Pets</i>, <i>Farmácia</i>, <i>Mercado</i>), escolha o <b>Tipo</b> (Despesa ou Receita) e uma <b>Cor</b>.</li>
+    <li>Clique em <span class="btn">Salvar</span>. Ela já aparece no formulário de lançamentos.</li>
+  </ol>
+
+  <ul>
+    <li>Uma categoria de <b>despesa</b> só aparece ao lançar despesas, e uma de <b>receita</b> só ao lançar receitas.</li>
+    <li>O <b>tipo</b> não pode ser alterado depois de criada.</li>
+    <li>Categorias que já têm lançamentos não podem ser excluídas: use o botão <b>Desativar</b>. Elas somem dos novos lançamentos, mas o histórico continua correto.</li>
+  </ul>
+
+  <div class="box tip">
+    <strong>Dica</strong>
+    Não crie categorias demais. Entre 8 e 15 categorias de despesa costumam ser suficientes para enxergar bem os gastos.
+  </div>
+</section>
+
+<!-- 9. ORÇAMENTOS -->
+<section class="chapter">
+  <div class="chapter-num">Capítulo 9</div>
+  <h2>Orçamentos</h2>
+  <p class="lead">O painel de orçamentos ajuda a responder: <i>"quanto eu ainda posso gastar com isso este mês?"</i>.
+    Você define um <b>limite mensal</b> para cada categoria de despesa e o sistema acompanha o consumo automaticamente.</p>
+
+  <div class="ui">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
+      <div><span class="btn btn--ghost">‹</span> <b>dezembro de 2026</b> <span class="btn btn--ghost">›</span></div>
+      <div><span class="btn btn--ghost">Copiar mês anterior</span> <span class="btn">+ Novo orçamento</span></div>
+    </div>
+    <div style="display:flex; gap:24px; font-size:9pt; margin-bottom:4px">
+      <div><small style="color:#64748b">Utilizado</small><br><b>R$ 1.640,00</b></div>
+      <div><small style="color:#64748b">Limite total</small><br><b>R$ 2.300,00</b></div>
+      <div><small style="color:#64748b">Restante</small><br><b class="pos">R$ 660,00</b></div>
+    </div>
+    <div class="progress"><i style="width:71%; background:var(--brand)"></i></div>
+    <div class="budget" style="margin-top:10px">
+      <div class="item">
+        <div class="head"><span><span class="dot" style="background:#ea580c"></span>Alimentação</span><span class="badge warn">Atenção</span></div>
+        <div style="font-size:9.5pt; margin-top:4px"><b>R$ 860,00</b> <span style="color:#64748b">de R$ 1.000,00</span></div>
+        <div class="progress"><i style="width:86%; background:#d97706"></i></div>
+        <div class="foot"><span>86,0% utilizado</span><span>Restam R$ 140,00</span></div>
+      </div>
+      <div class="item">
+        <div class="head"><span><span class="dot" style="background:#db2777"></span>Lazer</span><span class="badge danger">Limite atingido</span></div>
+        <div style="font-size:9.5pt; margin-top:4px"><b>R$ 330,00</b> <span style="color:#64748b">de R$ 300,00</span></div>
+        <div class="progress"><i style="width:100%; background:#dc2626"></i></div>
+        <div class="foot"><span>110,0% utilizado</span><span>Excedeu <b class="neg">R$ 30,00</b></span></div>
+      </div>
+      <div class="item">
+        <div class="head"><span><span class="dot" style="background:#0891b2"></span>Transporte</span><span class="badge ok">Dentro do limite</span></div>
+        <div style="font-size:9.5pt; margin-top:4px"><b>R$ 250,00</b> <span style="color:#64748b">de R$ 500,00</span></div>
+        <div class="progress"><i style="width:50%; background:#16a34a"></i></div>
+        <div class="foot"><span>50,0% utilizado</span><span>Restam R$ 250,00</span></div>
+      </div>
+      <div class="item">
+        <div class="head"><span><span class="dot" style="background:#ca8a04"></span>Assinaturas</span><span class="badge ok">Dentro do limite</span></div>
+        <div style="font-size:9.5pt; margin-top:4px"><b>R$ 200,00</b> <span style="color:#64748b">de R$ 500,00</span></div>
+        <div class="progress"><i style="width:40%; background:#16a34a"></i></div>
+        <div class="foot"><span>40,0% utilizado</span><span>Restam R$ 300,00</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="ui-caption">Exemplo do painel de orçamentos (valores ilustrativos)</div>
+
+  <h3>Criar um orçamento</h3>
+  <ol class="steps">
+    <li>Em <b>Orçamentos</b>, use as setas ‹ › para escolher o <b>mês</b>.</li>
+    <li>Clique em <span class="btn">+ Novo orçamento</span>, escolha a <b>categoria de despesa</b> e informe o <b>limite</b> do mês.</li>
+    <li>Clique em <span class="btn">Salvar</span>. Cada categoria pode ter um único orçamento por mês.</li>
+  </ol>
+
+  <h3>Como ler o painel</h3>
+  <ul>
+    <li><b>Barra de resumo</b> (topo): soma de todos os orçamentos do mês: quanto já foi <b>utilizado</b>, o <b>limite total</b> e o <b>restante</b>.</li>
+    <li><b>Um cartão por categoria</b>, com valor gasto, limite, percentual e quanto <i>resta</i> (ou quanto <i>excedeu</i>).</li>
+    <li><b>Situação</b>:
+      <span class="badge ok">Dentro do limite</span> abaixo de 80% ·
+      <span class="badge warn">Atenção</span> de 80% a 99% ·
+      <span class="badge danger">Limite atingido</span> 100% ou mais.
+      Nos dois últimos casos você também recebe uma notificação.</li>
+  </ul>
+
+  <div class="box tip">
+    <strong>O que conta como "utilizado"?</strong>
+    Todas as despesas da categoria com <b>vencimento no mês</b>, <b>pagas e pendentes</b>. Assim, uma conta que você já
+    lançou mas ainda não pagou já "reserva" parte do orçamento, porque é um gasto que você já assumiu.
+  </div>
+
+  <h3>Copiar mês anterior</h3>
+  <p>No começo de cada mês, clique em <span class="btn btn--ghost">Copiar mês anterior</span> para repetir automaticamente
+    os mesmos limites do mês passado. Depois é só ajustar o que mudou com o botão <b>Editar</b>.</p>
+</section>
+
+<!-- 10. METAS -->
+<section class="chapter">
+  <div class="chapter-num">Capítulo 10</div>
+  <h2>Metas financeiras</h2>
+  <p class="lead">Metas servem para acompanhar objetivos: reserva de emergência, viagem, troca de carro, celular novo.</p>
+
+  <div class="ui" style="max-width:95mm; margin-left:auto; margin-right:auto">
+    <div class="head" style="display:flex; justify-content:space-between; font-weight:600"><span>Viagem de férias</span><span class="badge">Até 30/06/2027</span></div>
+    <div style="font-size:20pt; font-weight:700; color:var(--brand)">62,5%</div>
+    <div class="progress"><i style="width:62.5%; background:var(--brand)"></i></div>
+    <div class="foot"><span>R$ 2.500,00 de R$ 4.000,00</span><span>Faltam R$ 1.500,00</span></div>
+    <div style="margin-top:8px"><span class="btn">+ Atualizar valor</span></div>
+  </div>
+  <div class="ui-caption">Exemplo de cartão de meta</div>
+
+  <h3>Criar uma meta</h3>
+  <ol class="steps">
+    <li>Em <b>Metas</b>, clique em <span class="btn">+ Nova meta</span>.</li>
+    <li>Informe o <b>Nome da meta</b>, o <b>Valor desejado</b>, o <b>Valor já acumulado</b> (se já tem algo guardado)
+      e, se quiser, a <b>Data prevista para conclusão</b>.</li>
+    <li>Clique em <span class="btn">Salvar</span>.</li>
+  </ol>
+
+  <h3>Atualizar o valor guardado</h3>
+  <p>Sempre que guardar dinheiro para a meta, clique em <span class="btn">+ Atualizar valor</span> no cartão e escolha:</p>
+  <ul>
+    <li><b>Adicionar</b>: soma o valor ao acumulado (ex.: guardou R$ 200 este mês).</li>
+    <li><b>Resgatar</b>: retira um valor do acumulado (ex.: precisou usar parte da reserva).</li>
+  </ul>
+  <p>Ao chegar a 100%, a meta recebe a etiqueta <span class="badge ok">Concluída</span> e você é parabenizado. 🎉</p>
+
+  <div class="box warn">
+    <strong>Importante</strong>
+    A meta é um <b>controle à parte</b>: atualizar o valor da meta <b>não</b> mexe no saldo das suas contas.
+    Se você realmente moveu o dinheiro para uma poupança, registre também uma <b>Transferência</b> (Capítulo 7).
+  </div>
+
+  <h3>Alertas de metas</h3>
+  <p>Você recebe notificações quando a meta atinge <b>50%</b> e <b>75%</b>, quando é <b>concluída</b> e quando o
+    <b>prazo termina</b> sem ter sido concluída.</p>
+</section>
+
+<!-- 11. RELATÓRIOS -->
+<section class="chapter">
+  <div class="chapter-num">Capítulo 11</div>
+  <h2>Relatórios</h2>
+  <p class="lead">Uma análise mais completa do período escolhido. Por padrão mostra os <b>últimos 6 meses</b>.</p>
+
+  <table>
+    <tr><th style="width:32%">Seção</th><th>O que mostra</th></tr>
+    <tr><td><b>Comparativo com o período anterior</b></td><td>Receitas, despesas e resultado comparados com o período anterior de mesmo tamanho, com a diferença em reais e em %.</td></tr>
+    <tr><td><b>Receitas x despesas por mês</b></td><td>Gráfico de barras e tabela com receitas, despesas e resultado de cada mês.</td></tr>
+    <tr><td><b>Despesas por categoria</b></td><td>Gráfico de rosca e tabela com quantidade de lançamentos, total e percentual de cada categoria.</td></tr>
+    <tr><td><b>Receitas por categoria</b></td><td>O mesmo, para as receitas.</td></tr>
+    <tr><td><b>Evolução do saldo</b></td><td>Gráfico de linha com o patrimônio total ao final de cada mês (considera só o que foi efetivamente pago/recebido).</td></tr>
+  </table>
+
+  <h3>Exportar</h3>
+  <ul>
+    <li><span class="btn btn--ghost">Baixar planilha</span>: baixa uma planilha com todas as movimentações do período, que abre direto no <b>Excel</b> ou no Google Planilhas.</li>
+    <li><span class="btn btn--ghost">Imprimir ou PDF</span>: abre a janela de impressão do navegador. Em "Destino", escolha <b>Salvar como PDF</b>.</li>
+  </ul>
+
+  <div class="box tip">
+    <strong>Datas usadas nos relatórios</strong>
+    Os relatórios e gráficos por mês usam a <b>data de vencimento</b> (despesas) ou a <b>data de recebimento</b> (receitas),
+    e não o dia em que você fez o lançamento. Transferências entre contas não aparecem como receita nem como despesa.
+  </div>
+</section>
+
+<!-- 12. NOTIFICAÇÕES -->
+<section class="chapter">
+  <div class="chapter-num">Capítulo 12</div>
+  <h2>Notificações</h2>
+  <p class="lead">O sistema avisa automaticamente sobre o que precisa da sua atenção. Clique no sininho 🔔 no topo da tela.</p>
+
+  <table>
+    <tr><th style="width:36%">Alerta</th><th>Quando aparece</th></tr>
+    <tr><td><b>Despesa próxima do vencimento</b></td><td>Despesa pendente que vence nos próximos <b>5 dias</b> (ou vence hoje).</td></tr>
+    <tr><td><b>Despesa vencida</b></td><td>Despesa que passou do vencimento e ainda está pendente.</td></tr>
+    <tr><td><b>Orçamento próximo do limite</b></td><td>Uma categoria chegou a <b>80%</b> do orçamento do mês.</td></tr>
+    <tr><td><b>Orçamento atingido</b></td><td>Uma categoria chegou a <b>100%</b> ou mais do orçamento.</td></tr>
+    <tr><td><b>Metas</b></td><td>Meta com 50% ou 75% concluídos, meta concluída, ou prazo encerrado.</td></tr>
+  </table>
+
+  <ul>
+    <li><b>Ver detalhes</b> leva direto à tela relacionada (ex.: Despesas ou Orçamentos).</li>
+    <li>O botão <b>✓</b> marca um alerta como lido; <b>Marcar todas como lidas</b> limpa o contador do sininho.</li>
+  </ul>
+</section>
+
+<!-- 13. PERFIL -->
+<section class="chapter">
+  <div class="chapter-num">Capítulo 13</div>
+  <h2>Meu perfil</h2>
+  <p class="lead">Clique no seu nome no rodapé do menu lateral.</p>
+  <ul>
+    <li><b>Dados cadastrais</b>: altere nome e e-mail e clique em <span class="btn">Salvar alterações</span>.
+      Se trocar o e-mail, passe a usar o novo e-mail para entrar.</li>
+    <li><b>Alterar senha</b>: informe a senha atual, a nova senha (mínimo de 8 caracteres, com letras e números) e confirme.
+      Por segurança, ao trocar a senha você é desconectado dos outros aparelhos.</li>
+  </ul>
+
+  <div class="box warn">
+    <strong>Cuide da sua senha</strong>
+    Não compartilhe sua senha. Se usar um computador de outra pessoa, lembre-se de clicar em <b>Sair</b> ao terminar.
+  </div>
+
+  <!-- 14. ROTINA E FAQ -->
+  <div style="margin-top:26px"></div>
+  <div class="chapter-num">Capítulo 14</div>
+  <h2>Rotina recomendada e dúvidas frequentes</h2>
+
+  <h3>Primeiro dia (configuração, cerca de 15 minutos)</h3>
+  <ol class="steps">
+    <li>Em <b>Contas e carteiras</b>, edite a <i>Carteira</i> com o dinheiro que você tem em mãos e cadastre suas contas de banco com o saldo de hoje.</li>
+    <li>Em <b>Categorias</b>, crie as categorias que faltarem para o seu dia a dia.</li>
+    <li>Em <b>Contas fixas</b>, cadastre o salário e o que você paga todo mês (aluguel, internet, faculdade).</li>
+    <li>Em <b>Despesas</b>, lance como <i>Pendente</i> as contas que mudam de valor (luz, água, cartão).</li>
+    <li>Em <b>Orçamentos</b>, defina limites para as categorias em que você mais gasta.</li>
+  </ol>
+
+  <h3>No dia a dia</h3>
+  <ul>
+    <li>Lance cada gasto assim que acontecer: leva menos de 1 minuto, até pelo celular.</li>
+    <li>Quando pagar uma conta pendente, clique em <b>Paguei</b> para marcá-la como paga.</li>
+    <li>Confira o sininho 🔔 para não perder vencimentos.</li>
+  </ul>
+
+  <h3>Uma vez por mês</h3>
+  <ul>
+    <li>Compare o saldo das contas no sistema com o app do banco. Se houver diferença, provavelmente faltou algum lançamento.</li>
+    <li>Em <b>Orçamentos</b>, vá para o novo mês e clique em <b>Copiar mês anterior</b>.</li>
+    <li>Abra <b>Relatórios</b> para ver em que categorias você mais gastou e atualize suas <b>Metas</b>.</li>
+  </ul>
+</section>
+
+<section class="chapter">
+  <h2>Dúvidas frequentes</h2>
+  <dl class="faq">
+    <dt>Lancei uma despesa, mas o saldo da conta não mudou. Por quê?</dt>
+    <dd>Ela provavelmente está como <b>Pendente</b>. O saldo só muda quando a despesa é marcada como <b>Paga</b> (botão Paguei).</dd>
+
+    <dt>Como lanço a fatura do cartão de crédito?</dt>
+    <dd>Opção simples: lance cada compra do cartão como despesa <b>Pendente</b> na categoria correta, com vencimento na data da fatura,
+      e marque todas como pagas quando pagar a fatura. Assim os gastos aparecem nas categorias certas. Se preferir, crie uma conta
+      do tipo <i>Outro</i> chamada "Cartão de crédito" para separar esses lançamentos.</dd>
+
+    <dt>Tenho uma despesa que se repete todo mês (aluguel, internet). Precisa lançar toda vez?</dt>
+    <dd>Não. Cadastre em <b>Contas fixas</b> (Capítulo 6) e os meses seguintes são lançados sozinhos. Vale também para o salário.</dd>
+
+    <dt>Lancei meu salário em Receitas. Ele se repete nos próximos meses?</dt>
+    <dd>Não. Um lançamento feito em Receitas vale só para aquele mês. Para repetir, cadastre-o como <b>receita fixa</b> em Contas fixas.</dd>
+
+    <dt>Por que não consigo excluir um lançamento de conta fixa?</dt>
+    <dd>Porque a contagem dos meses ficaria errada. Para cancelar os próximos, use <b>Encerrar</b> em Contas fixas.</dd>
+
+    <dt>Saquei dinheiro no caixa eletrônico. É despesa?</dt>
+    <dd>Não. É uma <b>Transferência</b> da conta do banco para a <i>Carteira</i>. A despesa só acontece quando você gasta o dinheiro.</dd>
+
+    <dt>Lancei um valor errado. Como corrijo?</dt>
+    <dd>Clique no lápis ✎ da linha para editar. Se o lançamento não deveria existir, use a lixeira 🗑. O saldo é recalculado automaticamente.</dd>
+
+    <dt>Não consigo excluir uma conta ou categoria.</dt>
+    <dd>Elas têm lançamentos ligados a elas. Use <b>Desativar</b>: somem das listas de novos lançamentos, mas o histórico continua correto.</dd>
+
+    <dt>Por que o orçamento já mostra gasto se eu ainda não paguei a conta?</dt>
+    <dd>O orçamento considera as despesas <b>pendentes e pagas</b> do mês, porque um gasto já assumido também consome o limite.</dd>
+
+    <dt>O sistema está demorando para abrir.</dt>
+    <dd>No primeiro acesso depois de um tempo parado, o servidor pode levar até 1 minuto para "acordar". Aguarde e não clique várias vezes.</dd>
+
+    <dt>Esqueci minha senha.</dt>
+    <dd>Fale com o administrador do sistema para receber um link de redefinição de senha.</dd>
+
+    <dt>Posso usar no celular?</dt>
+    <dd>Sim. Abra o endereço no navegador do celular. Dica: no menu do navegador, use <b>"Adicionar à tela inicial"</b> para criar um atalho como se fosse um aplicativo.</dd>
+
+    <dt>Outras pessoas veem meus dados?</dt>
+    <dd>Não. Cada usuário só acessa os próprios lançamentos.</dd>
+
+    <dt>Como guardo uma cópia dos meus dados?</dt>
+    <dd>Em <b>Relatórios</b>, escolha o período (por exemplo, <i>Este ano</i>) e clique em <b>Baixar planilha</b>. É recomendável fazer isso de tempos em tempos.</dd>
+  </dl>
+
+  <p class="footer-note">Controle Financeiro · Manual do Usuário · Dezembro de 2026</p>
+</section>
+
+</body>
+</html>

@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '../api/client';
 import { useApiMutation } from '../hooks/useApiMutation';
 import { useConfirm } from '../components/ConfirmDialog';
+import { useAbrirNovo } from '../hooks/useAbrirNovo';
 import { useForm } from '../hooks/useForm';
 import { formatDate, formatPercent, parseMoneyInput, toMoneyInput } from '../utils/format';
 import Icon from '../components/Icon';
@@ -72,7 +73,7 @@ function AporteForm({ meta, onSubmit, onCancel, saving }) {
 
 export default function Metas() {
   const confirm = useConfirm();
-  const [modal, setModal] = useState(null); // { tipo: 'meta'|'aporte', meta? }
+  const [modal, setModal] = useState(useAbrirNovo() ? { tipo: 'meta' } : null); // { tipo: 'meta'|'aporte', meta? }
   const close = () => setModal(null);
   const { data = [], isLoading, error, refetch } = useQuery({ queryKey: ['metas'], queryFn: () => api.get('/metas') });
 
@@ -90,7 +91,8 @@ export default function Metas() {
       {isLoading && <PageLoader />}
       {error && <ErrorState error={error} onRetry={refetch} />}
       {!isLoading && !data.length && (
-        <EmptyState icon="target" title="Nenhuma meta cadastrada">Exemplos: reserva de emergência, viagem, compra de um veículo.</EmptyState>
+        <EmptyState icon="target" title="Nenhuma meta cadastrada"
+          action={<button type="button" className="btn btn--primary" onClick={() => setModal({ tipo: 'meta' })}>Nova meta</button>}>Exemplos: reserva de emergência, viagem, compra de um veículo.</EmptyState>
       )}
       <div className="grid grid--cards">
         {data.map((m) => (

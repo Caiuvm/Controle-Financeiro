@@ -1,6 +1,6 @@
 import { db } from '../../db/index.js';
-import { periodoAnterior, resolvePeriodo, today, toISODate } from '../../utils/dates.js';
-import { SELECT_MOV, DIAS_ALERTA_VENCIMENTO } from '../movimentacoes/movimentacoes.service.js';
+import { periodoAnterior, resolvePeriodo, today } from '../../utils/dates.js';
+import { SELECT_MOV } from '../movimentacoes/movimentacoes.service.js';
 
 /*
  * Relatórios usam a data de competência (data de recebimento/vencimento).
@@ -42,19 +42,39 @@ export async function saldoTotal(usuarioId) {
   return row.saldo;
 }
 
+/**
+ * Saldo das contas ativas ao final do período, se tudo o que está pendente até lá
+ * (inclusive parcelas de contas fixas) for pago e recebido. Não se aplica a períodos encerrados.
+ */
+async function saldoPrevisto(usuarioId, fim) {
+  if (fim < today()) return null;
+  const [row] = await db.query(
+    `SELECT (SELECT COALESCE(SUM(s.saldo), 0)
+               FROM contas c JOIN vw_saldos_contas s ON s.conta_id = c.id
+              WHERE c.usuario_id = $1 AND c.ativa)
+          + (SELECT COALESCE(SUM(CASE WHEN m.tipo = 'receita' THEN m.valor ELSE -m.valor END), 0)
+               FROM movimentacoes m JOIN contas c ON c.id = m.conta_id
+              WHERE m.usuario_id = $1 AND c.ativa AND m.status = 'pendente' AND m.data <= $2) AS saldo`,
+    [usuarioId, fim],
+  );
+  return row.saldo;
+}
+
 /** RF02.2–02.5 e RF10.5 (comparação com o período anterior de mesma duração). */
 export async function resumo(usuarioId, filtros) {
   const periodo = resolvePeriodo(filtros);
   const anterior = periodoAnterior(periodo);
-  const [atual, ant, saldo] = await Promise.all([
+  const [atual, ant, saldo, previsto] = await Promise.all([
     totais(usuarioId, periodo),
     totais(usuarioId, anterior),
     saldoTotal(usuarioId),
+    saldoPrevisto(usuarioId, periodo.fim),
   ]);
   return {
     periodo,
     ...atual,
     saldoTotal: saldo,
+    saldoPrevisto: previsto,
     anterior: {
       periodo: anterior,
       receitas: ant.receitas.total,
@@ -118,26 +138,69 @@ export async function evolucaoSaldo(usuarioId, filtros) {
   );
 }
 
+/** Contas fixas do período: totais por tipo e as primeiras da lista (pendentes antes das concluídas). */
+async function contasFixasDoPeriodo(usuarioId, { inicio, fim }) {
+  const doPeriodo = 'm.usuario_id = $1 AND m.conta_fixa_id IS NOT NULL AND m.data BETWEEN $2 AND $3';
+  const [totais, itens] = await Promise.all([
+    db.query(
+      `SELECT t.tipo, count(m.id)::int AS quantidade,
+              (count(m.id) FILTER (WHERE m.status = 'efetivada'))::int AS efetivadas,
+              COALESCE(SUM(m.valor), 0) AS total,
+              COALESCE(SUM(m.valor) FILTER (WHERE m.status = 'pendente'), 0) AS pendente
+         FROM (VALUES ('receita'), ('despesa')) AS t(tipo)
+         LEFT JOIN movimentacoes m ON m.tipo = t.tipo AND ${doPeriodo}
+        GROUP BY t.tipo`,
+      [usuarioId, inicio, fim],
+    ),
+    db.query(
+      `SELECT m.id, m.tipo, m.descricao, m.valor, m.data, m.data_efetivacao, m.status,
+              (m.status = 'pendente' AND m.data < $4::date) AS vencida
+         FROM movimentacoes m
+        WHERE ${doPeriodo}
+        ORDER BY (m.status = 'efetivada'), m.data, m.descricao LIMIT 8`,
+      [usuarioId, inicio, fim, today()],
+    ),
+  ]);
+  const doTipo = (tipo) => {
+    const { tipo: _t, ...valores } = totais.find((t) => t.tipo === tipo);
+    return valores;
+  };
+  return { receitas: doTipo('receita'), despesas: doTipo('despesa'), itens };
+}
+
+const RECENTES_POR_TIPO = 5;
+const DIAS_PROXIMOS_VENCIMENTOS = 30;
+
+/**
+ * Movimentações do período, das mais novas para as mais antigas; as que ainda vão acontecer ficam por último.
+ * Traz as primeiras de cada tipo, para o filtro Receitas/Despesas da tela nunca ficar vazio à toa.
+ */
+async function recentesDoPeriodo(usuarioId, { inicio, fim }) {
+  const futura = `(status = 'pendente' AND data > $2::date)`;
+  const ordem = `${futura}, CASE WHEN ${futura} THEN data END, data DESC, criado_em DESC`;
+  const rows = await db.query(
+    `SELECT * FROM (
+       SELECT x.*, row_number() OVER (PARTITION BY tipo ORDER BY ${ordem}) AS posicao
+         FROM (${SELECT_MOV} WHERE m.usuario_id = $1 AND m.data BETWEEN $3 AND $4) x
+     ) y WHERE posicao <= ${RECENTES_POR_TIPO} ORDER BY ${ordem}`,
+    [usuarioId, today(), inicio, fim],
+  );
+  return rows.map(({ posicao: _p, ...m }) => m);
+}
+
 /** Dados consolidados do dashboard em uma única chamada (RF02). */
 export async function dashboard(usuarioId, filtros) {
   const periodo = resolvePeriodo(filtros);
-  const fimDate = new Date(`${periodo.fim}T00:00:00`);
-  const inicioSerie = toISODate(new Date(fimDate.getFullYear(), fimDate.getMonth() - 5, 1));
   const hoje = today();
 
-  const [res, serie, categorias, recentes, proximas, contas] = await Promise.all([
+  const [res, categorias, recentes, proximas, contas, contasFixas] = await Promise.all([
     resumo(usuarioId, periodo),
-    mensal(usuarioId, { inicio: inicioSerie, fim: periodo.fim }),
     porCategoria(usuarioId, { ...periodo, tipo: 'despesa' }),
-    db.query(
-      `${SELECT_MOV} WHERE m.usuario_id = $1
-        ORDER BY COALESCE(m.data_efetivacao, m.data) DESC, m.criado_em DESC LIMIT 8`,
-      [usuarioId, hoje],
-    ),
+    recentesDoPeriodo(usuarioId, periodo),
     db.query(
       `${SELECT_MOV} WHERE m.usuario_id = $1 AND m.tipo = 'despesa' AND m.status = 'pendente'
-          AND m.data <= $2::date + ${DIAS_ALERTA_VENCIMENTO}
-        ORDER BY m.data LIMIT 6`,
+          AND m.data <= $2::date + ${DIAS_PROXIMOS_VENCIMENTOS}
+        ORDER BY m.data LIMIT 5`,
       [usuarioId, hoje],
     ),
     db.query(
@@ -145,9 +208,10 @@ export async function dashboard(usuarioId, filtros) {
         WHERE c.usuario_id = $1 AND c.ativa ORDER BY s.saldo DESC`,
       [usuarioId],
     ),
+    contasFixasDoPeriodo(usuarioId, periodo),
   ]);
 
-  return { resumo: res, serieMensal: serie, despesasPorCategoria: categorias, recentes, proximasDespesas: proximas, contas };
+  return { resumo: res, despesasPorCategoria: categorias, recentes, proximasDespesas: proximas, contas, contasFixas };
 }
 
 // ------------------------------------------------------------------ CSV (RF10.7)

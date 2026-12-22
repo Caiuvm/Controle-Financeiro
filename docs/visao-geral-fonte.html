@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Visão Geral do Sistema — Controle Financeiro</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  :root { --brand:#0f766e; --brand-soft:#ccfbf1; --ink:#1e293b; --muted:#64748b; --line:#e2e8f0; --card:#f8fafc;
+          --pos:#16a34a; --neg:#dc2626; --warn-soft:#fef3c7; --ok-soft:#dcfce7; --danger-soft:#fee2e2; --purple:#7c3aed; --purple-soft:#ede9fe; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); font-size: 10.3pt; line-height: 1.5; margin: 0; }
+  h2 { font-size: 17pt; margin: 0 0 4px; padding-bottom: 6px; border-bottom: 3px solid var(--brand); break-after: avoid; }
+  h3 { font-size: 12pt; margin: 16px 0 6px; color: var(--brand); break-after: avoid; }
+  p { margin: 6px 0; } ul { margin: 6px 0; padding-left: 20px; } li { margin: 3px 0; }
+  .chapter { break-before: page; }
+  .num { font-size: 9pt; font-weight: 700; color: var(--brand); letter-spacing: .08em; text-transform: uppercase; }
+  .lead { color: var(--muted); font-size: 11pt; margin-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 9.6pt; }
+  tr { break-inside: avoid; }
+  th { text-align: left; background: var(--card); color: var(--muted); font-weight: 600; font-size: 8.6pt; text-transform: uppercase; letter-spacing: .03em; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: #f1f5f9; padding: 0 4px; border-radius: 4px; }
+  .box { border-radius: 8px; padding: 10px 14px; margin: 10px 0; break-inside: avoid; border-left: 4px solid; }
+  .tip { background: var(--brand-soft); border-color: var(--brand); }
+  .warn { background: var(--warn-soft); border-color: #d97706; }
+  .v2 { background: var(--purple-soft); border-color: var(--purple); }
+  .box strong:first-child { display: block; margin-bottom: 2px; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 8.3pt; font-weight: 700; white-space: nowrap; }
+  .alta { background: var(--danger-soft); color: #b91c1c; } .media { background: var(--warn-soft); color: #b45309; } .baixa { background: #f1f5f9; color: var(--muted); }
+  .ok { background: var(--ok-soft); color: #15803d; } .pend { background: #f1f5f9; color: var(--muted); }
+
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover__top { margin-top: 38mm; }
+  .logo { width: 64px; height: 64px; border-radius: 16px; background: var(--brand); display: grid; place-items: center; margin-bottom: 24px; }
+  .cover h1 { font-size: 32pt; margin: 0; }
+  .cover .sub { font-size: 15pt; color: var(--muted); margin-top: 8px; }
+  .cover .bar { height: 6px; width: 120px; background: var(--brand); border-radius: 3px; margin: 26px 0; }
+  .meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .meta div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .meta small { display: block; color: var(--muted); font-size: 8.5pt; }
+  .meta b { font-size: 11pt; }
+
+  .feat { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .feat div { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; break-inside: avoid; }
+  .feat b { color: var(--brand); display: block; }
+  .feat span { font-size: 9.3pt; color: #334155; }
+
+  /* Arquitetura */
+  .arch { display: flex; align-items: stretch; justify-content: space-between; gap: 6px; margin: 12px 0; break-inside: avoid; }
+  .tier { flex: 1; border: 2px solid var(--brand); border-radius: 10px; padding: 8px; text-align: center; background: #fff; }
+  .tier h4 { margin: 0 0 2px; font-size: 10.5pt; }
+  .tier .host { font-size: 8.3pt; color: #fff; background: var(--brand); border-radius: 99px; padding: 1px 8px; display: inline-block; margin-bottom: 6px; }
+  .tier ul { list-style: none; padding: 0; margin: 0; font-size: 8.6pt; color: #334155; }
+  .tier li { margin: 1px 0; }
+  .link { display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 7.8pt; color: var(--muted); width: 62px; text-align: center; }
+  .link b { color: var(--brand); font-size: 15pt; line-height: 1; }
+
+  /* Mock v2 */
+  .ui { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: #fff; margin: 10px 0; break-inside: avoid; }
+  .caption { font-size: 8.5pt; color: var(--muted); text-align: center; font-style: italic; margin-top: -4px; }
+  .form-mock { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px 10px; font-size: 9pt; }
+  .form-mock div { border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+  .form-mock small { display: block; color: var(--muted); font-size: 7.8pt; }
+  .months { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 8px; }
+  .m { border: 1px solid var(--line); border-radius: 6px; padding: 5px 6px; font-size: 8.3pt; display: flex; align-items: center; gap: 5px; }
+  .chk { width: 13px; height: 13px; border-radius: 3px; border: 1.5px solid #94a3b8; display: inline-grid; place-items: center; font-size: 9px; color: #fff; flex: none; }
+  .chk.on { background: var(--pos); border-color: var(--pos); }
+  .m.late { border-color: #fca5a5; background: #fef2f2; }
+  .m.cur { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
+  .progress { height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; margin: 6px 0; }
+  .progress i { display: block; height: 100%; background: var(--brand); }
+  .row { display: flex; justify-content: space-between; align-items: center; }
+  .btn { display: inline-block; padding: 2px 9px; border-radius: 6px; font-size: 8.8pt; font-weight: 600; background: var(--brand); color: #fff; }
+  .footer-note { margin-top: 24px; color: var(--muted); font-size: 9pt; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- CAPA -->
+<section class="cover">
+  <div class="cover__top">
+    <div class="logo"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div>
+    <h1>Controle Financeiro</h1>
+    <div class="sub">Visão geral do sistema, tecnologias e roadmap</div>
+    <div class="bar"></div>
+    <p style="font-size:11.5pt; max-width:140mm">Documento de apresentação do projeto: o que o sistema faz na <b>versão 2.0</b>,
+      como ele foi construído, o que mudou desde a versão 1.0, os pontos que podem melhorar e o que está planejado para a <b>versão 2.1</b>.</p>
+  </div>
+  <div class="meta">
+    <div><small>Versão deste documento</small><b>2.0: Contas fixas</b></div>
+    <div><small>Próxima versão</small><b>2.1: Painel de administrador</b></div>
+    <div><small>Data</small><b>Dezembro de 2026</b></div>
+  </div>
+</section>
+
+<!-- 1. O QUE O SISTEMA FAZ -->
+<section class="chapter">
+  <div class="num">Seção 1</div>
+  <h2>O que o sistema faz</h2>
+  <p class="lead">Aplicação web de controle financeiro pessoal: cada usuário registra, organiza e analisa as próprias finanças, pelo computador ou pelo celular.</p>
+
+  <div class="feat">
+    <div><b>Cadastro e login</b><span>Conta individual com e-mail e senha, sessão segura, troca de senha e fluxo de redefinição por link.</span></div>
+    <div><b>Dashboard</b><span>Saldo total e previsto, receitas, despesas e resultado; movimentações recentes, gastos por categoria, orçamentos, metas, próximos vencimentos, saldo por conta e contas fixas.</span></div>
+    <div><b>Contas fixas</b><span>Receitas e despesas que se repetem todo mês, com ou sem data para acabar, lançadas automaticamente e marcadas com uma caixinha.</span></div>
+    <div><b>Movimentações</b><span>Lista única com receitas e despesas juntas, com filtros e resultado do período.</span></div>
+    <div><b>Contas e carteiras</b><span>Banco, poupança, carteira, carteira digital, investimentos. Saldo calculado automaticamente a partir do saldo inicial e dos lançamentos.</span></div>
+    <div><b>Receitas e despesas</b><span>Lançamentos com valor, data, categoria, conta e status (pendente / pago). Filtros, busca, paginação e marcação rápida como pago.</span></div>
+    <div><b>Transferências</b><span>Movimentação entre contas do próprio usuário, sem afetar relatórios de receita e despesa.</span></div>
+    <div><b>Categorias</b><span>12 categorias padrão e categorias personalizadas com cor. Desativação em vez de exclusão quando há histórico.</span></div>
+    <div><b>Orçamentos</b><span>Limite mensal por categoria de despesa, com barra de progresso, alertas em 80% e 100% e cópia do mês anterior.</span></div>
+    <div><b>Metas</b><span>Objetivos com valor-alvo e prazo; aportes e resgates; alertas em 50%, 75%, conclusão e prazo vencido.</span></div>
+    <div><b>Relatórios</b><span>Comparativo de períodos, receitas x despesas por mês, distribuição por categoria e evolução do patrimônio.</span></div>
+    <div><b>Exportação</b><span>CSV compatível com Excel e PDF pela impressão do navegador com layout próprio.</span></div>
+    <div><b>Notificações</b><span>Alertas automáticos de despesas vencendo (5 dias) ou vencidas, orçamentos e metas, com contador no topo.</span></div>
+    <div><b>Responsivo</b><span>Layout mobile-first, tabelas viram cartões no celular, tema escuro automático, acessibilidade (teclado, rótulos).</span></div>
+  </div>
+
+  <h3>Regras de negócio principais</h3>
+  <ul>
+    <li>Receitas e despesas só alteram o saldo quando <b>efetivadas</b> (pagas ou recebidas); pendentes aparecem como compromissos e no saldo previsto.</li>
+    <li>Editar uma conta fixa vale <b>de hoje em diante</b>; encerrar remove os lançamentos pendentes e mantém os efetivados.</li>
+    <li>O saldo <b>não é armazenado</b>: é calculado por uma view no banco, o que elimina saldo dessincronizado.</li>
+    <li>Valores sempre maiores que zero; categoria precisa ser do mesmo tipo do lançamento (receita/despesa).</li>
+    <li><b>Isolamento por usuário</b>: toda consulta filtra pelo dono dos dados; um usuário nunca acessa dados de outro.</li>
+    <li>Toda criação, edição ou exclusão de lançamento é registrada em <b>auditoria</b> (estado anterior e novo).</li>
+  </ul>
+</section>
+
+<!-- 2. STACKS -->
+<section class="chapter">
+  <div class="num">Seção 2</div>
+  <h2>Tecnologias utilizadas (stack)</h2>
+  <p class="lead">Arquitetura em três camadas: frontend estático, API REST e banco PostgreSQL gerenciado, todas em planos gratuitos.</p>
+
+  <div class="arch">
+    <div class="tier">
+      <h4>Frontend</h4><span class="host">GitHub Pages</span>
+      <ul><li>React 19</li><li>Vite 6</li><li>React Router 7</li><li>TanStack Query 5</li><li>CSS puro + gráficos SVG</li></ul>
+    </div>
+    <div class="link"><b>⇄</b>HTTPS<br>JSON<br>token JWT</div>
+    <div class="tier">
+      <h4>API REST</h4><span class="host">Render</span>
+      <ul><li>Node.js 24</li><li>Express 5</li><li>Zod (validação)</li><li>JWT + bcrypt</li><li>Helmet, CORS, rate limit</li></ul>
+    </div>
+    <div class="link"><b>⇄</b>SQL<br>SSL<br>pooler</div>
+    <div class="tier">
+      <h4>Banco de dados</h4><span class="host">Supabase</span>
+      <ul><li>PostgreSQL</li><li>Driver <code>pg</code></li><li>Migrations SQL</li><li>View de saldos</li><li>PGlite (dev local)</li></ul>
+    </div>
+  </div>
+
+  <h3>Detalhamento</h3>
+  <table>
+    <tr><th style="width:22%">Camada</th><th style="width:30%">Tecnologia</th><th>Uso no projeto</th></tr>
+    <tr><td rowspan="5"><b>Frontend</b></td><td>React 19</td><td>Interface em componentes; uma página por rota, carregada sob demanda (code-splitting).</td></tr>
+    <tr><td>Vite 6</td><td>Servidor de desenvolvimento e build de produção (bundle da aplicação ≈ 7 KB gzip).</td></tr>
+    <tr><td>React Router 7</td><td>Navegação entre telas e proteção de rotas privadas.</td></tr>
+    <tr><td>TanStack Query 5</td><td>Cache das requisições e atualização automática dos dados após cada alteração.</td></tr>
+    <tr><td>CSS + SVG próprios</td><td>Estilo mobile-first com tema claro/escuro; gráficos de barra, rosca e linha sem biblioteca externa.</td></tr>
+    <tr><td rowspan="6"><b>Backend</b></td><td>Node.js 24 + Express 5</td><td>API REST organizada em módulos (rotas → serviços → banco).</td></tr>
+    <tr><td>Zod</td><td>Validação de todos os dados de entrada.</td></tr>
+    <tr><td>jsonwebtoken + bcryptjs</td><td>Sessão por token JWT; senhas com hash bcrypt.</td></tr>
+    <tr><td>Helmet, CORS, express-rate-limit</td><td>Cabeçalhos de segurança, controle de origem e limite de tentativas de login.</td></tr>
+    <tr><td>pg / PGlite</td><td>Acesso ao PostgreSQL em produção; PostgreSQL embutido para desenvolvimento sem instalação.</td></tr>
+    <tr><td>node:test + Supertest</td><td>41 testes automatizados da API (autenticação, regras financeiras, contas fixas e datas).</td></tr>
+    <tr><td rowspan="2"><b>Banco</b></td><td>PostgreSQL (Supabase)</td><td>11 tabelas + 1 view; valores em <code>NUMERIC(14,2)</code>; integridade com <code>CHECK</code> e chaves estrangeiras compostas.</td></tr>
+    <tr><td>Migrations SQL</td><td>Aplicadas automaticamente quando a API inicia.</td></tr>
+    <tr><td rowspan="3"><b>Infra / DevOps</b></td><td>GitHub + GitHub Actions</td><td>Código-fonte; CI roda os testes e o build a cada push; deploy automático do frontend.</td></tr>
+    <tr><td>GitHub Pages</td><td>Hospedagem do frontend estático.</td></tr>
+    <tr><td>Render (Blueprint)</td><td>Hospedagem da API; publica nova versão quando o CI passa.</td></tr>
+  </table>
+
+  <h3>Fluxo de publicação</h3>
+  <p><code>git push</code> → GitHub Actions executa testes e build → Render publica a API → GitHub Pages publica o frontend →
+    novas migrations são aplicadas na inicialização da API.</p>
+</section>
+
+<!-- 3. MELHORIAS -->
+<section class="chapter">
+  <div class="num">Seção 3</div>
+  <h2>O que pode melhorar</h2>
+  <p class="lead">Pontos levantados na análise do código e da infraestrutura atual, com prioridade sugerida.</p>
+
+  <table>
+    <tr><th style="width:24%">Ponto</th><th>Situação atual e sugestão</th><th style="width:11%">Prioridade</th></tr>
+    <tr><td><b>E-mail de recuperação de senha</b></td><td>Hoje o link de redefinição só é gravado no log do servidor; o usuário depende do administrador.
+      Integrar um provedor de e-mail (Resend, Brevo ou Gmail SMTP).</td><td><span class="badge alta">Alta</span></td></tr>
+    <tr><td><b>Backup dos dados</b></td><td>O plano gratuito do Supabase não oferece backup restaurável; hoje ele é feito à mão, por comando.
+      Na <b>versão 2.1</b> (Seção 5), fazer o backup por um botão no painel de administrador e também de forma automática.</td><td><span class="badge alta">Alta</span></td></tr>
+    <tr><td><b>Lentidão no primeiro acesso</b></td><td>A API no Render gratuito "dorme" após 15 min e leva até ~1 min para acordar.
+      Usar um monitor que chame <code>/api/health</code> periodicamente ou migrar para um plano pago.</td><td><span class="badge media">Média</span></td></tr>
+    <tr><td><b>Cartão de crédito</b></td><td>Não há conceito de fatura, fechamento e vencimento. Criar tipo de conta "cartão" com fatura mensal e compras parceladas.</td><td><span class="badge media">Média</span></td></tr>
+    <tr><td><b>Armazenamento do token</b></td><td>Com frontend e API em domínios diferentes, o token fica no <code>localStorage</code>.
+      Colocar frontend e API sob o mesmo domínio próprio permite voltar ao cookie <code>httpOnly</code>, mais seguro.</td><td><span class="badge media">Média</span></td></tr>
+    <tr><td><b>Instalação no celular (PWA)</b></td><td>Adicionar manifest e service worker para instalar como aplicativo, com ícone e abertura em tela cheia.</td><td><span class="badge media">Média</span></td></tr>
+    <tr><td><b>Supabase pausado</b></td><td>Projetos gratuitos sem uso por 7 dias são pausados. Um job semanal de "ping" ao banco evita a pausa.</td><td><span class="badge baixa">Baixa</span></td></tr>
+    <tr><td><b>Testes do frontend</b></td><td>Só a API tem testes automatizados. Adicionar Vitest + Testing Library e testes ponta a ponta (Playwright).</td><td><span class="badge baixa">Baixa</span></td></tr>
+    <tr><td><b>Importação de extrato</b></td><td>Importar arquivos OFX/CSV do banco para reduzir digitação.</td><td><span class="badge baixa">Baixa</span></td></tr>
+    <tr><td><b>Anexos</b></td><td>Permitir anexar comprovante ou foto do recibo ao lançamento (ex.: Supabase Storage).</td><td><span class="badge baixa">Baixa</span></td></tr>
+    <tr><td><b>Monitoramento</b></td><td>Registrar erros da API e do navegador em uma ferramenta (ex.: Sentry) para detectar falhas antes do usuário reclamar.</td><td><span class="badge baixa">Baixa</span></td></tr>
+  </table>
+</section>
+
+<!-- 4. VERSÃO 2.0 -->
+<section class="chapter">
+  <div class="num">Seção 4</div>
+  <h2>O que mudou na versão 2.0</h2>
+  <p class="lead">A principal novidade são as <b>contas fixas</b>: o que se repete todo mês é cadastrado uma única vez, e a pessoa só marca a caixinha quando paga ou recebe.</p>
+
+  <div class="ui">
+    <div class="row"><b>Faculdade</b><span class="badge ok">Em dia</span></div>
+    <div class="row" style="font-size:9pt; margin-top:4px"><span><b>10 de 36</b> pagas · Faltam R$ 7.800,00</span><span>Termina em <b>jan/2029</b></span></div>
+    <div class="progress"><i style="width:27.8%"></i></div>
+    <div class="months">
+      <div class="m"><span class="chk on">✓</span>out/26</div>
+      <div class="m"><span class="chk on">✓</span>nov/26</div>
+      <div class="m cur"><span class="chk"></span>dez/26</div>
+      <div class="m"><span class="chk"></span>jan/27</div>
+      <div class="m"><span class="chk"></span>fev/27</div>
+      <div class="m"><span class="chk"></span>mar/27</div>
+    </div>
+  </div>
+  <div class="caption">Representação de uma despesa fixa com as caixinhas mês a mês (valores ilustrativos)</div>
+
+  <h3>Contas fixas</h3>
+  <ul>
+    <li><b>Despesas e receitas fixas:</b> faculdade, aluguel e internet, mas também salário.</li>
+    <li><b>Com ou sem fim:</b> número definido de meses, ou "sem data para acabar". Neste caso o sistema mantém 12 meses lançados à frente.</li>
+    <li><b>Lançamento automático:</b> cada mês vira uma receita ou despesa pendente, que aparece nas listas, orçamentos, relatórios e alertas.</li>
+    <li><b>Caixinha "Paguei" / "Recebi":</b> efetiva o mês e atualiza o saldo. Desmarcar volta para pendente.</li>
+    <li><b>Parcelas já pagas:</b> quem está no meio do prazo informa quantas pagou; elas contam no progresso, sem mexer no saldo.</li>
+    <li><b>Editar e encerrar:</b> mudanças valem de hoje em diante, e o que já foi pago fica no histórico.</li>
+  </ul>
+
+  <h3>Outras melhorias</h3>
+  <ul>
+    <li><b>Dashboard novo:</b> movimentações recentes com filtro e exportação, orçamentos, metas, próximos vencimentos, saldo por conta e contas fixas.</li>
+    <li><b>Saldo previsto:</b> como o saldo deve ficar depois de pagar e receber tudo o que está pendente.</li>
+    <li><b>Tela Movimentações:</b> receitas e despesas em uma lista só.</li>
+    <li><b>Mais fácil de usar:</b> menu organizado em grupos, barra de atalhos no celular, setas para trocar de mês, período "Próximo mês" e botões com nomes mais claros.</li>
+  </ul>
+
+  <h3>Como foi construído</h3>
+  <table>
+    <tr><th style="width:18%">Parte</th><th>O que foi feito</th></tr>
+    <tr><td><b>Banco</b></td><td>Migrations <code>003</code>, <code>004</code> e <code>005</code>: tabela <code>contas_fixas</code> e ligação com <code>movimentacoes</code>.
+      São aplicadas sozinhas quando a API inicia.</td></tr>
+    <tr><td><b>API</b></td><td>Módulo <code>/api/contas-fixas</code> (listar, criar, editar, encerrar e excluir). Os meses das contas sem fim são completados ao iniciar a API e uma vez por dia.</td></tr>
+    <tr><td><b>Frontend</b></td><td>Telas "Contas fixas" e "Movimentações", Dashboard refeito e novos cartões.</td></tr>
+    <tr><td><b>Testes</b></td><td>21 testes só de contas fixas, incluindo meses mais curtos, edição, encerramento e isolamento entre usuários.</td></tr>
+  </table>
+</section>
+
+<!-- 5. VERSÃO 2.1 -->
+<section class="chapter">
+  <div class="num">Seção 5</div>
+  <h2>Planejado para a versão 2.1</h2>
+  <p class="lead">O foco da próxima versão é facilitar a administração e a segurança dos dados.</p>
+
+  <div class="box v2">
+    <strong>Painel de administrador</strong>
+    Uma área restrita para acompanhar a saúde do sistema, as contas cadastradas e quantas pessoas estão usando,
+    com um botão para fazer o backup sem precisar de comandos.
+  </div>
+  <ul>
+    <li><b>Acesso protegido:</b> permissão dada diretamente no banco, além da senha, um código de 6 dígitos gerado no celular.</li>
+    <li><b>Privacidade:</b> o painel não mostra os gastos nem os saldos das pessoas.</li>
+    <li><b>Backup protegido por senha</b>, com teste de restauração.</li>
+  </ul>
+
+  <h3>Também previstos</h3>
+  <ul>
+    <li>Backup automático do banco.</li>
+    <li>Envio real de e-mail para recuperação de senha.</li>
+    <li>Instalação como aplicativo no celular (PWA).</li>
+  </ul>
+
+  <p class="footer-note">Controle Financeiro · Visão geral do sistema e roadmap · Dezembro de 2026</p>
+</section>
+
+</body>
+</html>

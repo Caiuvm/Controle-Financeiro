@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Icon from './Icon';
 import { formatMoney } from '../utils/format';
 
@@ -5,8 +7,19 @@ export function Spinner({ label = 'Carregando...' }) {
   return <div className="spinner" role="status"><span className="sr-only">{label}</span></div>;
 }
 
+/** O servidor gratuito hiberna sem uso: se demorar, explica a espera em vez de só girar. */
 export function PageLoader() {
-  return <div className="page-loader"><Spinner /></div>;
+  const [demorando, setDemorando] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setDemorando(true), 5000);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <div className="page-loader">
+      <Spinner />
+      {demorando && <p className="muted small" role="status">O servidor está iniciando. Isso pode levar até 1 minuto.</p>}
+    </div>
+  );
 }
 
 export function EmptyState({ icon = 'search', title, children, action }) {
@@ -47,16 +60,17 @@ export function Money({ value, signed = false, className = '' }) {
   return <span className={`money ${tone && `money--${tone}`} ${className}`}>{formatMoney(value)}</span>;
 }
 
-export function StatCard({ label, value, icon, tone = 'neutral', footer }) {
+export function StatCard({ label, value, icon, tone = 'neutral', footer, to }) {
+  const Tag = to ? Link : 'div';
   return (
-    <div className={`stat stat--${tone}`}>
+    <Tag to={to} className={`stat stat--${tone}`}>
       <div className="stat__head">
         <span>{label}</span>
         {icon && <span className="stat__icon"><Icon name={icon} size={18} /></span>}
       </div>
       <strong className="stat__value">{formatMoney(value)}</strong>
       {footer && <div className="stat__footer">{footer}</div>}
-    </div>
+    </Tag>
   );
 }
 

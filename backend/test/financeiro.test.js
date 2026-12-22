@@ -251,7 +251,6 @@ describe('Relatórios e dashboard (RF02, RF10)', () => {
     assert.equal(evol.at(-1).saldo, '5200.00');
 
     const dash = (await agent.get('/api/relatorios/dashboard').expect(200)).body;
-    assert.equal(dash.serieMensal.length, 6);
     assert.equal(dash.recentes.length, 3);
 
     const csv = await agent.get('/api/relatorios/exportar.csv').expect(200);

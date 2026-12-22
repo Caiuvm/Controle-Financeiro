@@ -12,6 +12,7 @@ const RedefinirSenha = lazy(() => import('./pages/RedefinirSenha'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Movimentacoes = lazy(() => import('./pages/Movimentacoes'));
 const Contas = lazy(() => import('./pages/Contas'));
+const ContasFixas = lazy(() => import('./pages/ContasFixas'));
 const Transferencias = lazy(() => import('./pages/Transferencias'));
 const Categorias = lazy(() => import('./pages/Categorias'));
 const Orcamentos = lazy(() => import('./pages/Orcamentos'));
@@ -46,6 +47,8 @@ export default function App() {
           <Route index element={<Dashboard />} />
           <Route path="receitas" element={<Movimentacoes key="receita" tipo="receita" />} />
           <Route path="despesas" element={<Movimentacoes key="despesa" tipo="despesa" />} />
+          <Route path="movimentacoes" element={<Movimentacoes key="todas" />} />
+          <Route path="contas-fixas" element={<ContasFixas />} />
           <Route path="contas" element={<Contas />} />
           <Route path="transferencias" element={<Transferencias />} />
           <Route path="categorias" element={<Categorias />} />

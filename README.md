@@ -52,7 +52,7 @@ backend/
     db/            adaptador do banco (pg | PGlite), migrator e migrations SQL
     middlewares/   autenticação, validação (Zod), tratamento de erros
     modules/       um módulo por domínio: *.routes.js → *.service.js (+ *.schemas.js)
-      auth  contas  categorias  movimentacoes  transferencias
+      auth  contas  contas-fixas  categorias  movimentacoes  transferencias
       orcamentos  metas  relatorios  notificacoes
     utils/         validadores, datas, auditoria, e-mail
   test/            testes de integração (node:test + supertest)
@@ -123,6 +123,7 @@ Todas as rotas abaixo de `/api` (exceto `/auth/*` públicas) exigem sessão.
 | Contas | `GET/POST /contas` · `GET/PUT/DELETE /contas/:id` · `PATCH /contas/:id/status` |
 | Categorias | `GET/POST /categorias` · `PUT/DELETE /categorias/:id` · `PATCH /categorias/:id/status` |
 | Movimentações | `GET/POST /movimentacoes` (filtros: tipo, status, categoriaId, contaId, inicio, fim, busca, pagina) · `GET/PUT/DELETE /movimentacoes/:id` · `PATCH /movimentacoes/:id/status` |
+| Contas fixas | `GET/POST /contas-fixas` · `GET/PUT/DELETE /contas-fixas/:id` · `POST /contas-fixas/:id/encerrar` (pagar uma parcela: `PATCH /movimentacoes/:id/status`) |
 | Transferências | `GET/POST /transferencias` · `DELETE /transferencias/:id` |
 | Orçamentos | `GET /orcamentos?mes=AAAA-MM` · `POST /orcamentos`, `/orcamentos/copiar` · `PUT/DELETE /orcamentos/:id` |
 | Metas | `GET/POST /metas` · `PUT/DELETE /metas/:id` · `POST /metas/:id/aportes` |

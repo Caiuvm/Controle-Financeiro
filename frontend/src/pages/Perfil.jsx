@@ -3,7 +3,7 @@ import { api } from '../api/client';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import { useForm } from '../hooks/useForm';
-import Field from '../components/Field';
+import Field, { PasswordInput } from '../components/Field';
 import { PageHeader } from '../components/ui';
 
 export default function Perfil() {
@@ -55,11 +55,11 @@ export default function Perfil() {
         </form>
         <form className="card form" onSubmit={salvarSenha}>
           <h2 className="card__title">Alterar senha</h2>
-          <Field label="Senha atual">{(id) => <input id={id} name="senhaAtual" type="password" required value={senha.values.senhaAtual} onChange={senha.onChange} autoComplete="current-password" />}</Field>
+          <Field label="Senha atual">{(id) => <PasswordInput id={id} name="senhaAtual" required value={senha.values.senhaAtual} onChange={senha.onChange} autoComplete="current-password" />}</Field>
           <Field label="Nova senha" hint="Mínimo de 8 caracteres, com letras e números.">
-            {(id) => <input id={id} name="novaSenha" type="password" required minLength={8} value={senha.values.novaSenha} onChange={senha.onChange} autoComplete="new-password" />}
+            {(id) => <PasswordInput id={id} name="novaSenha" required minLength={8} value={senha.values.novaSenha} onChange={senha.onChange} autoComplete="new-password" />}
           </Field>
-          <Field label="Confirmar nova senha">{(id) => <input id={id} name="confirmacao" type="password" required value={senha.values.confirmacao} onChange={senha.onChange} autoComplete="new-password" />}</Field>
+          <Field label="Confirmar nova senha">{(id) => <PasswordInput id={id} name="confirmacao" required value={senha.values.confirmacao} onChange={senha.onChange} autoComplete="new-password" />}</Field>
           <div className="form-actions">
             <button type="submit" className="btn btn--primary" disabled={salvando === 'senha'}>Alterar senha</button>
           </div>

@@ -6,6 +6,8 @@ const MESES_LONGOS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho'
 
 /** Os valores chegam da API como string decimal; a conversão para Number é apenas para exibição. */
 export const formatMoney = (v) => brl.format(Number(v ?? 0));
+/** Sem os centavos quando são zero: "R$ 750", "R$ 420,50". */
+export const formatMoneyCurto = (v) => formatMoney(v).replace(/,00$/, '');
 export const formatCompact = (v) => compact.format(Number(v ?? 0));
 export const formatDate = (iso) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '—');
 export const formatMonth = (ym) => {
@@ -19,11 +21,13 @@ export const formatMonthLong = (ym) => {
 };
 export const formatPercent = (v) => `${Number(v ?? 0).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
 
-/** "1.234,56" | "1234.56" -> "1234.56" (string, sem perda de precisão). */
+/** "1.234,56" | "1.234" | "1234.56" -> "1234.56" (string, sem perda de precisão). */
 export function parseMoneyInput(text) {
   const s = String(text ?? '').trim().replace(/\s|R\$/g, '');
   if (!s) return '';
   if (s.includes(',')) return s.replace(/\./g, '').replace(',', '.');
+  // Sem vírgula, "2.000" é dois mil (separador de milhar), não 2 reais.
+  if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) return s.replace(/\./g, '');
   return s;
 }
 

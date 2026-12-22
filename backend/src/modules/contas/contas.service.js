@@ -53,11 +53,12 @@ export async function excluir(usuarioId, id) {
   await obter(usuarioId, id);
   const [uso] = await db.query(
     `SELECT EXISTS (SELECT 1 FROM movimentacoes WHERE conta_id = $1)
-         OR EXISTS (SELECT 1 FROM transferencias WHERE conta_origem_id = $1 OR conta_destino_id = $1) AS em_uso`,
+         OR EXISTS (SELECT 1 FROM transferencias WHERE conta_origem_id = $1 OR conta_destino_id = $1)
+         OR EXISTS (SELECT 1 FROM contas_fixas WHERE conta_id = $1) AS em_uso`,
     [id],
   );
   if (uso.em_uso) {
-    throw AppError.conflict('A conta possui movimentações e não pode ser excluída. Desative-a para preservar o histórico.');
+    throw AppError.conflict('A conta possui movimentações ou contas fixas e não pode ser excluída. Desative-a para preservar o histórico.');
   }
   await db.query('DELETE FROM contas WHERE usuario_id = $1 AND id = $2', [usuarioId, id]);
 }

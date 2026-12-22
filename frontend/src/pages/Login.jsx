@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useForm } from '../hooks/useForm';
-import Field from '../components/Field';
+import Field, { PasswordInput } from '../components/Field';
 import AuthLayout from './AuthLayout';
 
 export default function Login() {
@@ -36,7 +36,7 @@ export default function Login() {
           {(id) => <input id={id} name="email" type="email" autoComplete="email" required value={values.email} onChange={onChange} />}
         </Field>
         <Field label="Senha">
-          {(id) => <input id={id} name="senha" type="password" autoComplete="current-password" required value={values.senha} onChange={onChange} />}
+          {(id) => <PasswordInput id={id} name="senha" autoComplete="current-password" required value={values.senha} onChange={onChange} />}
         </Field>
         <Link to="/esqueci-senha" className="link-small">Esqueci minha senha</Link>
         <button type="submit" className="btn btn--primary btn--block" disabled={enviando}>

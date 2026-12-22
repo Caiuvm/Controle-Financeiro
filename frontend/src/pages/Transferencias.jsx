@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { api, qs } from '../api/client';
 import { useApiMutation } from '../hooks/useApiMutation';
@@ -93,7 +94,8 @@ export default function Transferencias() {
       {isLoading && <PageLoader />}
       {error && <ErrorState error={error} onRetry={refetch} />}
       {data && !data.itens.length && (
-        <EmptyState icon="repeat" title="Nenhuma transferência realizada">
+        <EmptyState icon="repeat" title="Nenhuma transferência realizada"
+          action={contas.length < 2 && <Link to="/contas" className="btn btn--primary">Cadastrar outra conta</Link>}>
           {contas.length < 2 ? 'Cadastre ao menos duas contas para transferir valores.' : 'Use o botão acima para transferir entre contas.'}
         </EmptyState>
       )}
@@ -113,7 +115,7 @@ export default function Transferencias() {
                   <td data-label="Valor" className="num"><Money value={t.valor} /></td>
                   <td className="actions">
                     <button type="button" className="btn-icon btn-icon--danger" aria-label="Desfazer transferência" title="Desfazer" onClick={() => onExcluir(t)}>
-                      <Icon name="trash" size={18} />
+                      <Icon name="undo" size={18} />
                     </button>
                   </td>
                 </tr>

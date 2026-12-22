@@ -79,7 +79,8 @@ export default function Orcamentos() {
       {isLoading && <PageLoader />}
       {error && <ErrorState error={error} onRetry={refetch} />}
       {!isLoading && !data.length && (
-        <EmptyState icon="pie" title="Nenhum orçamento neste mês">Crie limites por categoria para acompanhar seus gastos.</EmptyState>
+        <EmptyState icon="pie" title="Nenhum orçamento neste mês"
+          action={<button type="button" className="btn btn--primary" onClick={() => setModal({})}>Novo orçamento</button>}>Crie limites por categoria para acompanhar seus gastos.</EmptyState>
       )}
       {data.length > 0 && (
         <>

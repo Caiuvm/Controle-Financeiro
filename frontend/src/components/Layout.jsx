@@ -6,15 +6,31 @@ import { useAuth } from '../contexts/AuthContext';
 import Icon from './Icon';
 
 const NAV = [
-  { to: '/', label: 'Dashboard', icon: 'home', end: true },
-  { to: '/receitas', label: 'Receitas', icon: 'receita' },
-  { to: '/despesas', label: 'Despesas', icon: 'despesa' },
-  { to: '/contas', label: 'Contas', icon: 'wallet' },
-  { to: '/transferencias', label: 'Transferências', icon: 'repeat' },
-  { to: '/categorias', label: 'Categorias', icon: 'tag' },
-  { to: '/orcamentos', label: 'Orçamentos', icon: 'pie' },
-  { to: '/metas', label: 'Metas', icon: 'target' },
-  { to: '/relatorios', label: 'Relatórios', icon: 'chart' },
+  {
+    titulo: 'Dia a dia',
+    itens: [
+      { to: '/', label: 'Dashboard', icon: 'home', end: true },
+      { to: '/receitas', label: 'Receitas', icon: 'receita' },
+      { to: '/despesas', label: 'Despesas', icon: 'despesa' },
+      { to: '/contas-fixas', label: 'Contas fixas', icon: 'calendar' },
+    ],
+  },
+  {
+    titulo: 'Planejamento',
+    itens: [
+      { to: '/orcamentos', label: 'Orçamentos', icon: 'pie' },
+      { to: '/metas', label: 'Metas', icon: 'target' },
+      { to: '/relatorios', label: 'Relatórios', icon: 'chart' },
+    ],
+  },
+  {
+    titulo: 'Meu dinheiro',
+    itens: [
+      { to: '/contas', label: 'Contas e carteiras', icon: 'wallet' },
+      { to: '/transferencias', label: 'Transferências', icon: 'repeat' },
+      { to: '/categorias', label: 'Categorias', icon: 'tag' },
+    ],
+  },
 ];
 
 export default function Layout() {
@@ -40,11 +56,16 @@ export default function Layout() {
           <span>Controle Financeiro</span>
         </div>
         <nav>
-          {NAV.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.end} className="nav-link">
-              <Icon name={item.icon} />
-              <span>{item.label}</span>
-            </NavLink>
+          {NAV.map((grupo) => (
+            <div key={grupo.titulo} className="nav-group" role="group" aria-label={grupo.titulo}>
+              <span className="nav-group__title" aria-hidden="true">{grupo.titulo}</span>
+              {grupo.itens.map((item) => (
+                <NavLink key={item.to} to={item.to} end={item.end} className="nav-link">
+                  <Icon name={item.icon} />
+                  <span>{item.label}</span>
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
         <div className="sidebar__footer">
@@ -75,6 +96,20 @@ export default function Layout() {
           <Outlet />
         </main>
       </div>
+
+      {/* Celular: as telas do dia a dia ao alcance do polegar */}
+      <nav className="bottom-nav" aria-label="Atalhos">
+        {NAV[0].itens.map((item) => (
+          <NavLink key={item.to} to={item.to} end={item.end} className="bottom-nav__item">
+            <Icon name={item.icon} />
+            <span>{item.label}</span>
+          </NavLink>
+        ))}
+        <button type="button" className="bottom-nav__item" onClick={() => setMenuOpen(true)}>
+          <Icon name="menu" />
+          <span>Mais</span>
+        </button>
+      </nav>
     </div>
   );
 }

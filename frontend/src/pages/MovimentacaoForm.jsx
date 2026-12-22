@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import Field, { MoneyInput } from '../components/Field';
 import { useForm } from '../hooks/useForm';
-import { useCategorias, useContas } from '../hooks/useLookups';
+import { contaUnica, useCategorias, useContas } from '../hooks/useLookups';
 import { parseMoneyInput, toMoneyInput } from '../utils/format';
 import { hoje } from '../utils/dates';
 
 const LABELS = {
-  receita: { data: 'Data de recebimento', efetivada: 'Recebida', efetivacao: 'Recebida em', conta: 'Conta de destino' },
-  despesa: { data: 'Data de vencimento', efetivada: 'Paga', efetivacao: 'Data de pagamento', conta: 'Conta de origem' },
+  receita: { data: 'Data de recebimento', pergunta: 'Já recebeu?', efetivacao: 'Recebida em', conta: 'Conta de destino' },
+  despesa: { data: 'Data de vencimento', pergunta: 'Já pagou?', efetivacao: 'Data de pagamento', conta: 'Conta de pagamento' },
 };
 
 export default function MovimentacaoForm({ tipo, inicial, onSubmit, onCancel, saving }) {
@@ -15,7 +15,7 @@ export default function MovimentacaoForm({ tipo, inicial, onSubmit, onCancel, sa
   const { data: categorias = [] } = useCategorias(tipo, true);
   const { data: contas = [] } = useContas(true);
   const [erro, setErro] = useState('');
-  const { values, onChange } = useForm({
+  const { values, setValues, onChange, set } = useForm({
     descricao: inicial?.descricao ?? '',
     valor: toMoneyInput(inicial?.valor),
     categoriaId: inicial?.categoria_id ?? '',
@@ -26,9 +26,23 @@ export default function MovimentacaoForm({ tipo, inicial, onSubmit, onCancel, sa
     observacoes: inicial?.observacoes ?? '',
   });
 
+  const contaId = values.contaId || contaUnica(contas);
+  // Receita futura ainda não foi recebida: não pode entrar no saldo de hoje. Vale até o usuário escolher.
+  const [statusEscolhido, setStatusEscolhido] = useState(!!inicial);
+  const [efetivacaoEscolhida, setEfetivacaoEscolhida] = useState(!!inicial);
+  const mudarData = (e) => {
+    const data = e.target.value;
+    setValues((v) => ({
+      ...v,
+      data,
+      status: statusEscolhido || tipo !== 'receita' || !data ? v.status : data > hoje() ? 'pendente' : 'efetivada',
+      dataEfetivacao: efetivacaoEscolhida || !data ? v.dataEfetivacao : data > hoje() ? hoje() : data,
+    }));
+  };
+
   // Itens inativos só aparecem se já estiverem selecionados (edição de lançamentos antigos).
   const catOpts = categorias.filter((c) => c.ativa || c.id === values.categoriaId);
-  const contaOpts = contas.filter((c) => c.ativa || c.id === values.contaId);
+  const contaOpts = contas.filter((c) => c.ativa || c.id === contaId);
 
   const submit = (e) => {
     e.preventDefault();
@@ -37,6 +51,7 @@ export default function MovimentacaoForm({ tipo, inicial, onSubmit, onCancel, sa
     setErro('');
     onSubmit({
       ...values,
+      contaId,
       valor,
       dataEfetivacao: values.status === 'efetivada' ? values.dataEfetivacao : null,
       observacoes: values.observacoes || null,
@@ -54,7 +69,7 @@ export default function MovimentacaoForm({ tipo, inicial, onSubmit, onCancel, sa
           {(id) => <MoneyInput id={id} name="valor" required value={values.valor} onChange={onChange} />}
         </Field>
         <Field label={l.data}>
-          {(id) => <input id={id} type="date" name="data" required value={values.data} onChange={onChange} />}
+          {(id) => <input id={id} type="date" name="data" required value={values.data} onChange={mudarData} />}
         </Field>
       </div>
       <div className="form-row">
@@ -68,7 +83,7 @@ export default function MovimentacaoForm({ tipo, inicial, onSubmit, onCancel, sa
         </Field>
         <Field label={l.conta}>
           {(id) => (
-            <select id={id} name="contaId" required value={values.contaId} onChange={onChange}>
+            <select id={id} name="contaId" required value={contaId} onChange={onChange}>
               <option value="" disabled>Selecione</option>
               {contaOpts.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
             </select>
@@ -76,17 +91,20 @@ export default function MovimentacaoForm({ tipo, inicial, onSubmit, onCancel, sa
         </Field>
       </div>
       <div className="form-row">
-        <Field label="Status">
-          {(id) => (
-            <select id={id} name="status" value={values.status} onChange={onChange}>
-              <option value="pendente">Pendente</option>
-              <option value="efetivada">{l.efetivada}</option>
-            </select>
-          )}
+        <Field label={l.pergunta}>
+          <div className="segmented" role="radiogroup" aria-label={l.pergunta}>
+            {[['pendente', 'Ainda não'], ['efetivada', 'Sim']].map(([status, label]) => (
+              <button key={status} type="button" role="radio" aria-checked={values.status === status}
+                className={values.status === status ? 'is-active' : ''}
+                onClick={() => { set('status', status); setStatusEscolhido(true); }}>
+                {label}
+              </button>
+            ))}
+          </div>
         </Field>
         {values.status === 'efetivada' && (
           <Field label={l.efetivacao}>
-            {(id) => <input id={id} type="date" name="dataEfetivacao" required value={values.dataEfetivacao} onChange={onChange} />}
+            {(id) => <input id={id} type="date" name="dataEfetivacao" required value={values.dataEfetivacao} onChange={(e) => { onChange(e); setEfetivacaoEscolhida(true); }} />}
           </Field>
         )}
       </div>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import { useToast } from '../contexts/ToastContext';
-import Field from '../components/Field';
+import Field, { PasswordInput } from '../components/Field';
 import AuthLayout from './AuthLayout';
 
 export default function RedefinirSenha() {
@@ -38,10 +38,10 @@ export default function RedefinirSenha() {
         <form onSubmit={submit} className="form">
           {erro && <div className="alert alert--error" role="alert">{erro}</div>}
           <Field label="Nova senha" hint="Mínimo de 8 caracteres, com letras e números.">
-            {(id) => <input id={id} type="password" autoComplete="new-password" required minLength={8} value={senha} onChange={(e) => setSenha(e.target.value)} />}
+            {(id) => <PasswordInput id={id} autoComplete="new-password" required minLength={8} value={senha} onChange={(e) => setSenha(e.target.value)} />}
           </Field>
           <Field label="Confirmar nova senha">
-            {(id) => <input id={id} type="password" autoComplete="new-password" required value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} />}
+            {(id) => <PasswordInput id={id} autoComplete="new-password" required value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} />}
           </Field>
           <button type="submit" className="btn btn--primary btn--block" disabled={enviando}>Salvar nova senha</button>
         </form>
